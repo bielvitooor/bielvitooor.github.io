@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 27 — Instalação e Atualização de Softwares",
+  "descricao": "Compatibilidade, requisitos mínimos e recomendados, arquiteturas 32/64 bits, fontes seguras, licenças, UAC, diretórios do Windows, instalação segura do 7-Zip, tipos de atualização, versionamento, backup, Windows Update e diagnóstico de erros.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 27"
+    },
+    "resumo-aula-27.pdf": {
+      "titulo": "Resumo da aula 27"
+    }
+  }
+}

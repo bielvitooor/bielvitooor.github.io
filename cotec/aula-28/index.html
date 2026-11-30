@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 28 - Gerenciamento de Softwares | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.6rem 4.2rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.9rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.2rem; font-weight: 700; color: #fff;
+            margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.5rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.28rem; font-weight: 700; margin-bottom: 0.4rem; }
+
+        p, li { font-size: 1.18rem; line-height: 1.48; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.48rem; padding-left: 1.8rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.48rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.35rem; top: 0.52rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 0.75rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2rem; margin-top: 0.75rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.15rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 1.02rem; color: #fff; }
+        th, td { padding: 0.44rem 0.75rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.12rem 0.42rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.94em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 4.1rem;">Gerenciamento de Softwares</h1>
+            <p class="center" style="font-size: 1.78rem; color: var(--accent-1);">Remoção Segura, Monitoramento de Recursos e Boas Práticas no Windows</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.25rem;">Aula 28 — Noções de Software (Qualificação Profissional em Operador de Computador)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1: GERENCIAMENTO, INVENTÁRIO E DESINSTALAÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.2rem; color: var(--accent-1);">1. INVENTÁRIO E DESINSTALAÇÃO</h1>
+            <p class="center highlight-1" style="font-size: 1.78rem; margin-top: 0.8rem;">(Ciclo de Vida, Inventário, Exclusão vs. Desinstalação e Dependências)</p>
+        </div>
+
+        <!-- Slide 3: Teoria - Gerenciamento e Inventário -->
+        <div class="slide">
+            <h2>Gerenciamento de Estoque e Inventário de Softwares</h2>
+            <p><strong>Analogia do Almoxarifado:</strong> Sem controle patrimonial, uma empresa acumula materiais vencidos, duplicados e desperdício de espaço. Com softwares ocorre o mesmo.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Ciclo de Vida e Inventário</h3>
+                    <ul style="font-size: 1.08rem;">
+                        <li><strong>Ciclo:</strong> <code>Aquisição &rarr; Instalação &rarr; Uso &rarr; Atualização &rarr; Remoção</code>.</li>
+                        <li><strong>Onde auditar no Windows:</strong> <code>Configurações &gt; Aplicativos &gt; Aplicativos instalados</code> ou <code>Painel de Controle &gt; Programas e Recursos</code>.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Atenção ao "Desconhecido"</h3>
+                    <p style="font-size: 1.08rem;">Itens como <em>Microsoft Visual C++ Redistributable</em> ou <em>.NET Runtime</em> não têm ícone na Área de Trabalho, mas funcionam como a <strong>rede elétrica compartilhada de um prédio</strong>.</p>
+                    <p style="font-size: 1.05rem; margin-top: 0.45rem; color: #fff;">Nunca remova um componente apenas por não reconhecê-lo.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Teoria - Excluir vs. Desinstalar -->
+        <div class="slide">
+            <h2>Excluir Arquivos vs. Desinstalar um Programa</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Excluir Pasta (Tirar só a Placa da Loja)</h3>
+                    <ul style="font-size: 1.08rem;">
+                        <li>Apagar a pasta em <code>Program Files</code> deixa atalhos quebrados, associações de arquivo travadas e entradas órfãs no <strong>Registro do Windows</strong> (cadastro administrativo do sistema).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Desinstalação Oficial (Desmontagem Completa)</h3>
+                    <ul style="font-size: 1.08rem;">
+                        <li>Remove executáveis, desregistra serviços, limpa atalhos e preserva componentes compartilhados.</li>
+                        <li><strong>Máquina de Escrever vs. Documentos:</strong> desinstalar o Word remove o programa, mas mantém seus arquivos <code>.docx</code> salvos em <em>Documentos</em>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Prática 01 (Inventário e Análise de Remoção) -->
+        <div class="slide">
+            <h2>Prática 01: Inventário de Softwares do Computador</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-1">1. Mapeamento (Word ou Excel)</h3>
+                    <p style="font-size: 1.06rem;">Abram <code>Configurações &gt; Aplicativos &gt; Aplicativos instalados</code> e listem 8 programas com: <strong>Nome</strong>, <strong>Finalidade</strong>, <strong>Tamanho</strong> e <strong>Necessidade</strong> (<em>Frequente, Eventual, Desnecessário ou Desconhecido</em>).</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-2">2. Verificação de Dados vs. Programa</h3>
+                    <p style="font-size: 1.06rem;">Criem um arquivo <code>teste.txt</code> em <em>Documentos</em>, compactem em <code>teste.zip</code> e observem como o Windows e o compactador tratam os arquivos de forma independente do executável.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2: PROCESSOS, SEGUNDO PLANO E RECURSOS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.2rem; color: var(--accent-2);">2. PROCESSOS E DESEMPENHO</h1>
+            <p class="center highlight-2" style="font-size: 1.78rem; margin-top: 0.8rem;">(Programa vs. Processo vs. Serviço, Inicialização e Gerenciador de Tarefas)</p>
+        </div>
+
+        <!-- Slide 7: Teoria - Programa, Processo, Serviço e Segundo Plano -->
+        <div class="slide">
+            <h2>Programa, Processo e Serviço: A Analogia do Restaurante</h2>
+            <div class="grid-3">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Programa (Receita)</h3>
+                    <p style="font-size: 1.06rem;">Arquivos guardados no SSD/HD. Enquanto fechado, ocupa apenas armazenamento, sem gastar CPU ou RAM.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Processo (Preparo)</h3>
+                    <p style="font-size: 1.06rem;">Instância ativa na memória RAM. Navegadores criam vários processos para isolar abas e extensões.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Serviço (Equipe de Apoio)</h3>
+                    <p style="font-size: 1.06rem;">Opera nos bastidores (impressão, rede, antivírus, atualização) sem janela visível.</p>
+                </div>
+            </div>
+            <p style="margin-top: 0.75rem; font-size: 1.08rem; color: #fff;"><strong>Fechar janela &ne; Encerrar programa:</strong> aplicativos de nuvem ou mensagens podem continuar na <em>Área de Notificação</em> (perto do relógio) sincronizando dados.</p>
+        </div>
+
+        <!-- Slide 8: Teoria - Inicialização Automática e Recursos -->
+        <div class="slide">
+            <h2>Inicialização Automática e Consumo de Recursos</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Abertura da Empresa pela Manhã</h3>
+                    <ul style="font-size: 1.06rem;">
+                        <li>Em <code>Gerenciador de Tarefas (Ctrl+Shift+Esc) &gt; Aplicativos de inicialização</code>, desabilite apenas itens não essenciais (ex: jogos, chats pessoais).</li>
+                        <li><strong>Desabilitar &ne; Desinstalar:</strong> o programa continua disponível para abertura manual sob demanda.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Oficina Mecânica e Estacionamento</h3>
+                    <ul style="font-size: 1.06rem;">
+                        <li><strong>CPU (Mecânicos)</strong> e <strong>RAM (Bancadas)</strong> processam o que está aberto.</li>
+                        <li><strong>Disco em 100% &ne; Disco cheio:</strong> indica fila intensa de leitura/gravação (entrada congestionada), mesmo com 60% das vagas livres.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Prática 02 (Gerenciador de Tarefas) -->
+        <div class="slide">
+            <h2>Prática 02: Auditoria no Gerenciador de Tarefas</h2>
+            <div class="card" style="background: rgba(0,0,0,0.48);">
+                <ol style="font-size: 1.12rem; line-height: 1.65;">
+                    <li>Abram o <strong>Gerenciador de Tarefas</strong> com <code>Ctrl + Shift + Esc</code> e registrem o percentual inicial de <strong>CPU, Memória RAM, Disco e Rede</strong>.</li>
+                    <li>Abram simultaneamente o <strong>Navegador</strong> (com 3 abas), o <strong>Word</strong> e a <strong>Calculadora</strong>; expandam o grupo de processos do navegador e observem a elevação da RAM.</li>
+                    <li>Acessem a aba <strong>Aplicativos de inicialização</strong>, identifiquem 3 itens e classifiquem quais devem permanecer habilitados (ex: segurança/rede) e quais poderiam iniciar sob demanda.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3: ARMAZENAMENTO, CACHE, COOKIES E ORGANIZAÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.2rem; color: var(--accent-3);">3. ARMAZENAMENTO E ORGANIZAÇÃO</h1>
+            <p class="center highlight-3" style="font-size: 1.78rem; margin-top: 0.8rem;">(Temporários, Cache, Cookies, Limpeza Segura e Aplicativos Padrão)</p>
+        </div>
+
+        <!-- Slide 11: Teoria - Temporários, Cache e Cookies -->
+        <div class="slide">
+            <h2>Arquivos Temporários, Cache e Cookies</h2>
+            <table>
+                <thead>
+                    <tr><th style="width: 24%;">Tipo de Dado</th><th style="width: 38%;">Analogia e Finalidade</th><th style="width: 38%;">Impacto ao Limpar</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Arquivos Temporários</strong></td><td><em>Preparo de refeição:</em> sobras de instalações e atualizações concluídas.</td><td>Libera espaço seguro (nunca apagar durante uma atualização ativa).</td></tr>
+                    <tr><td><strong>Cache</strong></td><td><em>Prateleira rápida da biblioteca:</em> guarda imagens/arquivos para acelerar acessos.</td><td>Libera espaço, mas próximos acessos exigem novo download.</td></tr>
+                    <tr><td><strong>Cookies</strong></td><td><em>Ficha de atendimento do cliente:</em> guarda login ativo, idioma e carrinho.</td><td>Desconecta você dos sites e exige digitar senhas novamente.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.75rem; font-size: 1.08rem;"><strong>Ferramentas Nativas:</strong> <code>Configurações &gt; Sistema &gt; Armazenamento &gt; Arquivos temporários</code> e <strong>Sensor de Armazenamento</strong>. <em>Nota:</em> SSDs usam comando TRIM e não devem passar por desfragmentação mecânica tradicional.</p>
+        </div>
+
+        <!-- Slide 12: Teoria - Organização e Aplicativos Padrão -->
+        <div class="slide">
+            <h2>Organização do Ambiente e Aplicativos Padrão</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Caixa de Ferramentas Organizada</h3>
+                    <ul style="font-size: 1.08rem;">
+                        <li>Mantenha na <strong>Barra de Tarefas</strong> apenas os aplicativos de uso diário.</li>
+                        <li><strong>Desafixar</strong> ou <strong>excluir atalho</strong> remove apenas o caminho rápido — o programa continua instalado.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Encaminhamento por Extensão</h3>
+                    <ul style="font-size: 1.08rem;">
+                        <li>O Windows associa extensões aos programas (<code>.docx &rarr; Word</code>, <code>.xlsx &rarr; Excel</code>, <code>.pdf &rarr; Leitor/Navegador</code>).</li>
+                        <li><strong>Abrir com (1 vez)</strong> vs. <strong>Aplicativo Padrão</strong>: mudar o padrão não altera o formato nem o conteúdo do arquivo.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Prática 03 (Mapeamento de Disco e Abrir Com) -->
+        <div class="slide">
+            <h2>Prática 03: Diagnóstico de Armazenamento e Associação</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-3">1. Mapeamento do Disco</h3>
+                    <p style="font-size: 1.06rem;">Acessem <code>Configurações &gt; Sistema &gt; Armazenamento</code> e anotem quanto espaço está ocupado por <strong>Aplicativos</strong>, <strong>Arquivos Temporários</strong> e <strong>Documentos</strong> (sem excluir arquivos sem autorização).</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-2">2. Teste de Associação (Abrir com)</h3>
+                    <p style="font-size: 1.06rem;">Cliquem com o botão direito no arquivo <code>teste.txt</code> criado antes, escolham <strong>Abrir com</strong>, selecionem outro editor (ex: WordPad ou navegador) e confirmem que a extensão <code>.txt</code> permanece intacta.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4: MITOS, SEGURANÇA E DIAGNÓSTICO PROFISSIONAL
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.2rem; color: var(--warning);">4. MITOS E DIAGNÓSTICO</h1>
+            <p class="center warning" style="font-size: 1.78rem; margin-top: 0.8rem;">(Programas Indesejados, Mitos de Otimização e Casos Profissionais)</p>
+        </div>
+
+        <!-- Slide 15: Teoria - PUPs e Mitos de Otimização -->
+        <div class="slide">
+            <h2>Programas Indesejados (PUPs) e Mitos de Otimização</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Ameaças e Programas Indesejados</h3>
+                    <ul style="font-size: 1.04rem;">
+                        <li><strong>PUPs / Adware:</strong> barras, anúncios e alterações de navegador embutidos em instaladores.</li>
+                        <li><strong>Spyware / Trojan / Ransomware:</strong> coleta oculta, disfarce legítimo e sequestro de arquivos.</li>
+                        <li><strong>Defesa:</strong> use <em>Segurança do Windows</em> e nunca instale "otimizadores milagrosos" ou dois antivírus simultâneos.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">5 Mitos Derrubados</h3>
+                    <ul style="font-size: 1.04rem;">
+                        <li><strong>"RAM vazia é melhor":</strong> RAM em cache acelera o sistema; problema é faltar RAM (acima de 90%).</li>
+                        <li><strong>"Desinstalar acelera CPU":</strong> programa fechado só ocupa disco.</li>
+                        <li><strong>"Limpar cache todo dia":</strong> obriga a baixar tudo de novo.</li>
+                        <li><strong>"Limpar o Registro":</strong> risco alto de quebrar programas sem ganho real.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Prática 04 (Casos Profissionais de Diagnóstico) -->
+        <div class="slide">
+            <h2>Prática 04: Diagnóstico Antes da Intervenção</h2>
+            <p>Analisem os cenários abaixo e justifiquem qual verificação técnica deve ser feita primeiro:</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <ul style="font-size: 1.05rem; line-height: 1.56;">
+                        <li><strong>Caso A (Financeiro):</strong> PC com 110 GB livres no SSD, CPU em 18% e <strong>RAM em 95%</strong> com 25 abas abertas. O funcionário pede um SSD maior. <em>Qual o diagnóstico real?</em></li>
+                        <li><strong>Caso B (Atendimento):</strong> Word exibe <em>"Não está respondendo"</em> com relatório não salvo. <em>Por que não forçar o encerramento no primeiro segundo?</em></li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <ul style="font-size: 1.05rem; line-height: 1.56;">
+                        <li><strong>Caso C (Recepção):</strong> PC demora 4 minutos para responder ao ligar, mas depois fica normal. <em>Onde investigar no Gerenciador de Tarefas?</em></li>
+                        <li><strong>Caso D (Estoque):</strong> Após remover uma biblioteca <em>Visual C++</em> desconhecida, o sistema da empresa parou de abrir. <em>Como corrigir com segurança?</em></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Encerramento -->
+        <div class="slide">
+            <h2>Tabela de Ações e Próxima Aula</h2>
+            <table>
+                <thead>
+                    <tr><th style="width: 34%;">Ação Executada</th><th style="width: 24%;">Desinstala?</th><th style="width: 42%;">Efeito Real no Sistema</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Minimizar / Fechar janela</strong></td><td>Não</td><td>Oculta a janela (pode seguir em segundo plano)</td></tr>
+                    <tr><td><strong>Finalizar tarefa</strong></td><td>Não</td><td>Encerra o processo atual (risco de perder dados não salvos)</td></tr>
+                    <tr><td><strong>Desabilitar inicialização</strong></td><td>Não</td><td>Impede abertura automática ao ligar o Windows</td></tr>
+                    <tr><td><strong>Desafixar / Excluir atalho</strong></td><td>Não</td><td>Remove apenas o ícone de acesso rápido</td></tr>
+                    <tr><td><strong>Desinstalar aplicativo</strong></td><td><strong>Sim</strong></td><td>Remove o programa e suas integrações do sistema</td></tr>
+                </tbody>
+            </table>
+            <p class="center highlight-2" style="margin-top: 1rem; font-size: 1.15rem;"><strong>Na Próxima Aula (Aula 29):</strong> Estudaremos <strong>Softwares de Comunicação</strong> — navegadores web, URLs, segurança online e correio eletrônico.</p>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 17</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) { currentSlide--; updateUI(); }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });
+
+        updateUI();
+    </script>
+</body>
+</html>

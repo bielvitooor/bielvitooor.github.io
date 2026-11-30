@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 28 — Gerenciamento de Softwares",
+  "descricao": "Inventário e desinstalação segura, dependências, processos, serviços e inicialização, Gerenciador de Tarefas, armazenamento, cache, cookies, aplicativos padrão, programas indesejados e diagnóstico de problemas.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 28"
+    },
+    "resumo-aula-28.pdf": {
+      "titulo": "Resumo da aula 28"
+    }
+  }
+}
