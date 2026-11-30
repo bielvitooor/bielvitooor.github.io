@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "gerado_em": "2026-11-26T21:29:43+00:00",
+  "gerado_em": "2026-11-30T21:19:27+00:00",
   "raiz": "cotec",
-  "commit": "a9b1b0f",
-  "total_arquivos": 49,
-  "total_pastas": 26,
+  "commit": "6274828",
+  "total_arquivos": 53,
+  "total_pastas": 28,
   "pastas": [
     {
       "caminho": "aula-1",
@@ -273,6 +273,34 @@
       "atualizado_em": "2026-11-26T18:29:33-03:00"
     },
     {
+      "caminho": "aula-27",
+      "nome": "aula-27",
+      "pai": "",
+      "titulo": "Aula 27 — Instalação e Atualização de Softwares",
+      "descricao": "Compatibilidade, requisitos mínimos e recomendados, arquiteturas 32/64 bits, fontes seguras, licenças, UAC, diretórios do Windows, instalação segura do 7-Zip, tipos de atualização, versionamento, backup, Windows Update e diagnóstico de erros.",
+      "data": null,
+      "ordem": null,
+      "destaque": false,
+      "qtd_arquivos": 2,
+      "bytes": 338112,
+      "publicado_em": "2026-11-30T18:19:15-03:00",
+      "atualizado_em": "2026-11-30T18:19:15-03:00"
+    },
+    {
+      "caminho": "aula-28",
+      "nome": "aula-28",
+      "pai": "",
+      "titulo": "Aula 28 — Gerenciamento de Softwares",
+      "descricao": "Inventário e desinstalação segura, dependências, processos, serviços e inicialização, Gerenciador de Tarefas, armazenamento, cache, cookies, aplicativos padrão, programas indesejados e diagnóstico de problemas.",
+      "data": null,
+      "ordem": null,
+      "destaque": false,
+      "qtd_arquivos": 2,
+      "bytes": 302072,
+      "publicado_em": "2026-11-30T18:19:15-03:00",
+      "atualizado_em": "2026-11-30T18:19:15-03:00"
+    },
+    {
       "caminho": "aula-3",
       "nome": "aula-3",
       "pai": "",
@@ -372,6 +400,54 @@
     }
   ],
   "arquivos": [
+    {
+      "caminho": "aula-28/resumo-aula-28.pdf",
+      "nome": "resumo-aula-28.pdf",
+      "pasta": "aula-28",
+      "ext": "pdf",
+      "bytes": 266322,
+      "publicado_em": "2026-11-30T18:19:15-03:00",
+      "atualizado_em": "2026-11-30T18:19:15-03:00",
+      "versionado": true,
+      "titulo": "Resumo da aula 28",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-28/index.html",
+      "nome": "index.html",
+      "pasta": "aula-28",
+      "ext": "html",
+      "bytes": 35750,
+      "publicado_em": "2026-11-30T18:19:15-03:00",
+      "atualizado_em": "2026-11-30T18:19:15-03:00",
+      "versionado": true,
+      "titulo": "Slide da aula 28",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-27/resumo-aula-27.pdf",
+      "nome": "resumo-aula-27.pdf",
+      "pasta": "aula-27",
+      "ext": "pdf",
+      "bytes": 299995,
+      "publicado_em": "2026-11-30T18:19:15-03:00",
+      "atualizado_em": "2026-11-30T18:19:15-03:00",
+      "versionado": true,
+      "titulo": "Resumo da aula 27",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-27/index.html",
+      "nome": "index.html",
+      "pasta": "aula-27",
+      "ext": "html",
+      "bytes": 38117,
+      "publicado_em": "2026-11-30T18:19:15-03:00",
+      "atualizado_em": "2026-11-30T18:19:15-03:00",
+      "versionado": true,
+      "titulo": "Slide da aula 27",
+      "descricao": null
+    },
     {
       "caminho": "aula-26/resumo-aula-26.pdf",
       "nome": "resumo-aula-26.pdf",
