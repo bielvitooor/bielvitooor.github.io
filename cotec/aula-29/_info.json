@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 29 — Softwares de Comunicação: Navegadores e E-mail",
+  "descricao": "Internet e Web, cliente-servidor, IP, DNS, URLs e HTTPS; abas, favoritos, atalhos, operadores de pesquisa, downloads e navegação privativa; webmail, estrutura do e-mail, Para/Cc/Cco, anexos e prevenção a phishing.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 29"
+    },
+    "resumo-aula-29.pdf": {
+      "titulo": "Resumo da aula 29"
+    }
+  }
+}
