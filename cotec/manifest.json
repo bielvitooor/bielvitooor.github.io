@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "gerado_em": "2026-11-30T21:19:27+00:00",
+  "gerado_em": "2026-12-01T21:25:08+00:00",
   "raiz": "cotec",
-  "commit": "6274828",
-  "total_arquivos": 53,
-  "total_pastas": 28,
+  "commit": "41532ae",
+  "total_arquivos": 55,
+  "total_pastas": 29,
   "pastas": [
     {
       "caminho": "aula-1",
@@ -301,6 +301,20 @@
       "atualizado_em": "2026-11-30T18:19:15-03:00"
     },
     {
+      "caminho": "aula-29",
+      "nome": "aula-29",
+      "pai": "",
+      "titulo": "Aula 29 — Softwares de Comunicação: Navegadores e E-mail",
+      "descricao": "Internet e Web, cliente-servidor, IP, DNS, URLs e HTTPS; abas, favoritos, atalhos, operadores de pesquisa, downloads e navegação privativa; webmail, estrutura do e-mail, Para/Cc/Cco, anexos e prevenção a phishing.",
+      "data": null,
+      "ordem": null,
+      "destaque": false,
+      "qtd_arquivos": 2,
+      "bytes": 314271,
+      "publicado_em": "2026-12-01T18:24:57-03:00",
+      "atualizado_em": "2026-12-01T18:24:57-03:00"
+    },
+    {
       "caminho": "aula-3",
       "nome": "aula-3",
       "pai": "",
@@ -400,6 +414,30 @@
     }
   ],
   "arquivos": [
+    {
+      "caminho": "aula-29/resumo-aula-29.pdf",
+      "nome": "resumo-aula-29.pdf",
+      "pasta": "aula-29",
+      "ext": "pdf",
+      "bytes": 277665,
+      "publicado_em": "2026-12-01T18:24:57-03:00",
+      "atualizado_em": "2026-12-01T18:24:57-03:00",
+      "versionado": true,
+      "titulo": "Resumo da aula 29",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-29/index.html",
+      "nome": "index.html",
+      "pasta": "aula-29",
+      "ext": "html",
+      "bytes": 36606,
+      "publicado_em": "2026-12-01T18:24:57-03:00",
+      "atualizado_em": "2026-12-01T18:24:57-03:00",
+      "versionado": true,
+      "titulo": "Slide da aula 29",
+      "descricao": null
+    },
     {
       "caminho": "aula-28/resumo-aula-28.pdf",
       "nome": "resumo-aula-28.pdf",
