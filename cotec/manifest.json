@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "gerado_em": "2026-12-01T21:25:08+00:00",
+  "gerado_em": "2026-12-02T18:37:14-03:00",
   "raiz": "cotec",
-  "commit": "41532ae",
-  "total_arquivos": 55,
-  "total_pastas": 29,
+  "commit": "144f9ea",
+  "total_arquivos": 57,
+  "total_pastas": 30,
   "pastas": [
     {
       "caminho": "aula-1",
@@ -329,6 +329,20 @@
       "atualizado_em": "2026-10-23T13:30:55-03:00"
     },
     {
+      "caminho": "aula-30",
+      "nome": "aula-30",
+      "pai": "",
+      "titulo": "Aula 30 — Colaboração e Nuvem: Encerramento do Módulo",
+      "descricao": "Computação em nuvem, armazenamento, sincronização e backup; compartilhamento por links, permissões e menor privilégio; edição simultânea, comentários, sugestões e histórico de versões; canais digitais, videoconferência e encerramento do módulo.",
+      "data": null,
+      "ordem": null,
+      "destaque": false,
+      "qtd_arquivos": 2,
+      "bytes": 309615,
+      "publicado_em": "2026-12-02T18:32:36-03:00",
+      "atualizado_em": "2026-12-02T18:32:36-03:00"
+    },
+    {
       "caminho": "aula-5",
       "nome": "aula-5",
       "pai": "",
@@ -414,6 +428,30 @@
     }
   ],
   "arquivos": [
+    {
+      "caminho": "aula-30/resumo-aula-30.pdf",
+      "nome": "resumo-aula-30.pdf",
+      "pasta": "aula-30",
+      "ext": "pdf",
+      "bytes": 270823,
+      "publicado_em": "2026-12-02T18:32:36-03:00",
+      "atualizado_em": "2026-12-02T18:32:36-03:00",
+      "versionado": true,
+      "titulo": "Resumo da aula 30",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-30/index.html",
+      "nome": "index.html",
+      "pasta": "aula-30",
+      "ext": "html",
+      "bytes": 38792,
+      "publicado_em": "2026-12-02T18:32:36-03:00",
+      "atualizado_em": "2026-12-02T18:32:36-03:00",
+      "versionado": true,
+      "titulo": "Slide da aula 30",
+      "descricao": null
+    },
     {
       "caminho": "aula-29/resumo-aula-29.pdf",
       "nome": "resumo-aula-29.pdf",
