@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 30 - Colaboração e Nuvem | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.6rem 4.2rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.9rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.2rem; font-weight: 700; color: #fff;
+            margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.5rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.28rem; font-weight: 700; margin-bottom: 0.4rem; }
+
+        p, li { font-size: 1.18rem; line-height: 1.48; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.48rem; padding-left: 1.8rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.48rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.35rem; top: 0.52rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 0.75rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2rem; margin-top: 0.75rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.15rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 1.02rem; color: #fff; }
+        th, td { padding: 0.44rem 0.75rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.12rem 0.42rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.94em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 4.1rem;">Colaboração e Nuvem</h1>
+            <p class="center" style="font-size: 1.78rem; color: var(--accent-1);">Armazenamento Online, Permissões, Edição Simultânea e Comunicação Digital</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.25rem;">Aula 30 — Noções de Software (Encerramento do Módulo)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1: COMPUTAÇÃO EM NUVEM E GOOGLE DRIVE
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.2rem; color: var(--accent-1);">1. COMPUTAÇÃO EM NUVEM</h1>
+            <p class="center highlight-1" style="font-size: 1.78rem; margin-top: 0.8rem;">(Local vs. Nuvem, Sincronização, Backup e Google Drive)</p>
+        </div>
+
+        <!-- Slide 3: Teoria - O que é Nuvem e Armazenamento Local vs Remoto -->
+        <div class="slide">
+            <h2>A Nuvem e o Depósito de uma Empresa</h2>
+            <p><strong>Analogia do Depósito:</strong> A nuvem não é algo flutuando no ar — são <strong>Data Centers</strong> reais (servidores físicos e discos) acessados via internet mediante autenticação.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Armazenamento Local (Caderno Pessoal)</h3>
+                    <ul style="font-size: 1.04rem;">
+                        <li>Salvo no SSD, HD ou pendrive da máquina.</li>
+                        <li>Funciona sem internet, mas exige transporte físico para acessar de outro lugar.</li>
+                        <li><strong>Risco:</strong> falha no disco ou PC desligado no escritório impede o acesso em casa.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Armazenamento em Nuvem (Arquivo Central)</h3>
+                    <ul style="font-size: 1.04rem;">
+                        <li>Exemplos: <strong>Google Drive, OneDrive, Dropbox</strong>.</li>
+                        <li>Acesso de qualquer dispositivo autorizado com internet, compartilhamento por links e edição em equipe.</li>
+                        <li><strong>Contingência:</strong> mantenha cópias locais ou modo offline de arquivos críticos caso a internet caia.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Teoria - Armazenamento, Sincronização e Backup -->
+        <div class="slide">
+            <h2>Armazenamento, Sincronização e Backup</h2>
+            <p><strong>Analogia do Quadro de Avisos e da Fotografia:</strong> Sincronizar é espelhar o quadro em tempo real; fazer backup é guardar uma foto isolada antes de alterar.</p>
+            <div class="grid-3">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Armazenamento</h3>
+                    <p style="font-size: 1.05rem;">Guardar o arquivo em um disco local ou em um servidor na nuvem.</p>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Sincronização</h3>
+                    <p style="font-size: 1.05rem;">Mantém cópias iguais entre dispositivos. <strong>Atenção:</strong> se alguém apagar na pasta sincronizada, apaga em todos os PCs.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Backup</h3>
+                    <p style="font-size: 1.05rem;">Cópia independente e versionada para recuperação segura em caso de perda ou exclusão.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Prática 01 - Google Drive (O Arquivo que Viaja) -->
+        <div class="slide">
+            <h2>Prática 01: O Arquivo que Viaja (Google Drive)</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-1">1. Criação e Upload</h3>
+                    <ol style="font-size: 1.04rem; line-height: 1.6;">
+                        <li>No Bloco de Notas, criem <code>Teste_Nuvem.txt</code> com uma frase de teste e salvem em <em>Documentos</em>.</li>
+                        <li>Abram o <strong>Google Drive</strong>, criem a pasta <code>Aula_30_Colaboracao</code> e façam o upload do arquivo.</li>
+                        <li>Localizem o arquivo pela barra de pesquisa do Drive e façam o download de volta para conferir.</li>
+                    </ol>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">2. Experimento de Sincronização</h3>
+                    <p style="font-size: 1.04rem;">Alterem o arquivo <code>Teste_Nuvem.txt</code> no Bloco de Notas local adicionando uma 2ª linha e salvem.</p>
+                    <p style="font-size: 1.04rem; margin-top: 0.6rem; color: #fff;"><strong>Verifiquem no navegador:</strong> o arquivo lá no Google Drive mudou sozinho? Por quê?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2: COMPARTILHAMENTO E PERMISSÕES
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.2rem; color: var(--accent-2);">2. COMPARTILHAMENTO E ACESSO</h1>
+            <p class="center highlight-2" style="font-size: 1.78rem; margin-top: 0.8rem;">(Anexos vs. Links, Níveis de Permissão e Compartilhamento Restrito)</p>
+        </div>
+
+        <!-- Slide 7: Teoria - Anexos vs Links e Níveis de Permissão -->
+        <div class="slide">
+            <h2>Links vs. Anexos e Níveis de Permissão</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Fotocópias vs. Quadro de Avisos</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Anexo (Fotocópia):</strong> ideal para comprovantes definitivos e currículos em PDF que não devem mudar.</li>
+                        <li><strong>Link (Quadro Centralizado):</strong> ideal para tabelas de preços atualizadas diariamente ou trabalho em equipe (evita múltiplas versões).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Setores da Empresa (Menor Privilégio)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Leitor:</strong> apenas visualiza sem alterar o conteúdo.</li>
+                        <li><strong>Comentador:</strong> visualiza e deixa observações ou sugestões.</li>
+                        <li><strong>Editor:</strong> altera diretamente o conteúdo do arquivo.</li>
+                        <li><strong>Proprietário:</strong> administra o arquivo, acessos e exclusão.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Teoria & Prática 02 - Compartilhamento Restrito e Administrador -->
+        <div class="slide">
+            <h2>Compartilhamento Restrito e Caso Prático</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Convite Nominal vs. Ingresso Transferível</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Restrito:</strong> apenas contas especificadas acessam (convite nominal).</li>
+                        <li><strong>Qualquer pessoa com o link:</strong> quem receber o endereço encaminhado acessa (risco grave para planilhas confidenciais ou de salários).</li>
+                        <li><strong>Revogação:</strong> remover o acesso bloqueia novos acessos, mas não apaga cópias já baixadas.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 02: Você é o Administrador</h3>
+                    <p style="font-size: 1.03rem;">Em uma planilha de estoque na nuvem, definam a permissão ideal (<em>Leitor, Comentador, Editor ou Proprietário</em>) para:</p>
+                    <ul style="font-size: 1.02rem; margin-top: 0.4rem;">
+                        <li>Gerente que controla os acessos;</li>
+                        <li>Estoquista que lança entradas e saídas;</li>
+                        <li>Vendedor que apenas consulta estoque;</li>
+                        <li>Auditor que analisa e deixa observações.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Prática 03 - Experimento em Duplas (Testando Permissões) -->
+        <div class="slide">
+            <h2>Prática 03: Testando Permissões em Duplas</h2>
+            <p>Criem um documento no <strong>Google Documentos</strong> com o texto: <em>"COMUNICADO INTERNO — Atendimento das 8h às 17h, de segunda a sexta-feira."</em></p>
+            <div class="card" style="margin-top: 0.7rem; background: rgba(0,0,0,0.48);">
+                <ol style="font-size: 1.06rem; line-height: 1.65;">
+                    <li><strong>Rodada 1 (Leitor):</strong> Aluno A compartilha como <em>Leitor</em> com Aluno B. Aluno B tenta editar o horário.</li>
+                    <li><strong>Rodada 2 (Comentador):</strong> Aluno A muda para <em>Comentador</em>. Aluno B sugere mudar o fim para 18h via comentário.</li>
+                    <li><strong>Rodada 3 (Editor):</strong> Aluno A muda para <em>Editor</em>. Aluno B edita o horário e ambos observam a mudança ao vivo.</li>
+                    <li><strong>Rodada 4 (Revogação):</strong> Aluno A remove o acesso do colega e Aluno B atualiza a página para testar o bloqueio.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3: PRODUTIVIDADE COLABORATIVA ONLINE
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.2rem; color: var(--accent-3);">3. COLABORAÇÃO ONLINE</h1>
+            <p class="center highlight-3" style="font-size: 1.78rem; margin-top: 0.8rem;">(Edição Simultânea, Comentários, Sugestões, Histórico e Planilhas)</p>
+        </div>
+
+        <!-- Slide 11: Teoria - Edição Simultânea, Comentários e Histórico -->
+        <div class="slide">
+            <h2>Quadro Branco Compartilhado e Histórico de Versões</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Três Formas de Interagir (Revisão)</h3>
+                    <ul style="font-size: 1.04rem;">
+                        <li><strong>Edição Direta:</strong> altera o texto na hora (cursores coloridos mostram onde cada colega está).</li>
+                        <li><strong>Sugestão:</strong> propõe troca ou exclusão para o autor aceitar ou recusar.</li>
+                        <li><strong>Comentário:</strong> registra dúvidas ou observações na lateral sem mexer no texto.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Fotografias da Construção (Versões)</h3>
+                    <p style="font-size: 1.04rem;">O <strong>Histórico de Versões</strong> registra quem alterou o quê e quando.</p>
+                    <p style="font-size: 1.03rem; margin-top: 0.55rem; color: #fff;"><strong>Cuidado ao restaurar:</strong> voltar o documento inteiro para ontem pode apagar o trabalho de hoje dos colegas. Muitas vezes é melhor copiar só o trecho perdido.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Prática 04 - Produção Simultânea e Desaparecimento -->
+        <div class="slide">
+            <h2>Prática 04: Produção Simultânea e Histórico</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">1. Guia Coletivo (Grupos de 3 ou 4)</h3>
+                    <p style="font-size: 1.03rem;">Criem um documento compartilhado: <strong>Guia de Boas Práticas na Informática</strong>. Sem conversar por voz, cada aluno escreve 3 dicas em sua seção (<em>Hardware</em>, <em>Arquivos</em>, <em>Softwares</em> e <em>Internet</em>) e usa <strong>comentários</strong> para revisar os colegas.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--alert);">
+                    <h3 class="alert">2. O Desaparecimento Misterioso</h3>
+                    <p style="font-size: 1.03rem;">Um participante apaga propositalmente uma seção do guia. Os demais devem abrir o <strong>Histórico de Versões</strong>, identificar quem apagou, quando ocorreu e recuperar o trecho sem perder o restante.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Teoria & Prática 05 - Planilhas Colaborativas -->
+        <div class="slide">
+            <h2>Prática 05: Planilha de Estoque que se Atualiza Sozinha</h2>
+            <div class="grid-2">
+                <div>
+                    <p style="font-size: 1.06rem;">Em grupos, criem uma <strong>Google Planilha</strong> compartilhada onde cada aluno preenche um setor e calcula <code>=C2*D2</code> e o total <code>=SOMA(E2:E5)</code>:</p>
+                    <table class="tabela-estoque">
+                        <thead><tr><th>Setor</th><th>Produto</th><th>Qtd</th><th>Unit.</th><th>Total</th></tr></thead>
+                        <tbody>
+                            <tr><td>Informática</td><td>Teclado</td><td>5</td><td>R$ 60</td><td>R$ 300</td></tr>
+                            <tr><td>Escritório</td><td>Papel A4</td><td>10</td><td>R$ 30</td><td>R$ 300</td></tr>
+                            <tr><td>Limpeza</td><td>Detergente</td><td>8</td><td>R$ 5</td><td>R$ 40</td></tr>
+                            <tr><td>Manutenção</td><td>Lâmpada</td><td>6</td><td>R$ 15</td><td>R$ 90</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Atualização Coletiva e Proteção</h3>
+                    <ol style="font-size: 1.04rem; line-height: 1.6;">
+                        <li><strong>Total inicial:</strong> R$ 730,00.</li>
+                        <li><strong>Chegada de mercadoria:</strong> Informática soma <code>+3</code> teclados e Limpeza soma <code>+4</code> detergentes simultaneamente (Novo total: <strong>R$ 930,00</strong>).</li>
+                        <li><strong>Responsabilidade:</strong> apagar uma fórmula afeta todo o painel. Por isso, é importante proteger intervalos de fórmulas.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4: COMUNICAÇÃO, MEET E ENCERRAMENTO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.2rem; color: var(--warning);">4. COMUNICAÇÃO E ENCERRAMENTO</h1>
+            <p class="center warning" style="font-size: 1.78rem; margin-top: 0.8rem;">(Canais Digitais, Videoconferência, Etiqueta e Caixa de Ferramentas)</p>
+        </div>
+
+        <!-- Slide 15: Teoria - Comunicação Instantânea e Videoconferência -->
+        <div class="slide">
+            <h2>Canais Digitais e Sala de Reunião Virtual</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Salas de uma Empresa (Grupos e Canais)</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Ferramentas:</strong> WhatsApp, Telegram, Microsoft Teams, Slack, Google Chat.</li>
+                        <li><strong>Síncrona vs. Assíncrona:</strong> chamada ao vivo vs. mensagem lida depois.</li>
+                        <li>Separar conversas por setores/assuntos evita misturar financeiro, suporte e avisos pessoais.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Vitrine vs. Interior da Loja (Meet / Teams)</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Etiqueta Digital:</strong> deixe o microfone no mudo ao não falar, use <em>Levantar a mão</em> e peça autorização antes de gravar.</li>
+                        <li><strong>Compartilhar Tela:</strong> prefira compartilhar apenas a <strong>aba ou janela específica</strong>, evitando expor notificações e pastas privadas.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Prática 06 - Reunião Remota Simulada -->
+        <div class="slide">
+            <h2>Prática 06: Reunião Remota Simulada (Google Meet)</h2>
+            <p>Em grupos de 3 ou 4 alunos, planejem a <strong>manutenção preventiva dos computadores do escritório</strong> definindo data, prioridade de atendimento e comunicação:</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Papéis da Equipe</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Organizador:</strong> cria o link no Meet e envia no chat/e-mail.</li>
+                        <li><strong>Apresentador:</strong> compartilha <em>apenas a aba</em> do Guia de Boas Práticas.</li>
+                        <li><strong>Participante e Relator:</strong> sugerem pelo chat e registram as decisões no documento.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Cuidados no Laboratório</h3>
+                    <p style="font-size: 1.03rem;">Se os computadores estiverem próximos e sem fones, mantenham os microfones desligados para evitar microfonia e conduzam a discussão pelo <strong>chat da reunião</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Dinâmica Final - A Caixa de Ferramentas do Operador -->
+        <div class="slide">
+            <h2>Desafio Final: Você Foi Contratado!</h2>
+            <p>Um profissional domina qual ferramenta da sua <strong>caixa de ferramentas</strong> usar em cada situação. Como resolveriam estes cenários?</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <ul style="font-size: 1.04rem; line-height: 1.56;">
+                        <li><strong>1. Recepção bagunçada:</strong> 60 arquivos soltos na Área de Trabalho.</li>
+                        <li><strong>2. Tabela de preços dinâmica:</strong> 15 vendedores usando versões desatualizadas por e-mail.</li>
+                        <li><strong>3. Funcionário desligado:</strong> ex-colaborador ainda tem acesso à pasta na nuvem.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <ul style="font-size: 1.04rem; line-height: 1.56;">
+                        <li><strong>4. Reunião desnecessária:</strong> chamada de 30 min só para avisar mudança de horário.</li>
+                        <li><strong>5. Documento confidencial:</strong> planilha de salários configurada como <em>"Qualquer pessoa com o link"</em>.</li>
+                        <li><strong>6. Queda de internet:</strong> procedimento de emergência salvo apenas online.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Encerramento do Módulo de Noções de Software -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 3.8rem;">Módulo Concluído!</h1>
+            <p class="center" style="font-size: 1.45rem; color: #fff; margin-top: 0.8rem;">De 10 aulas construindo autonomia digital: Fundamentos • Integração • Sistemas Operacionais • Arquivos • Word • Excel & PowerPoint • Instalação • Gerenciamento • Comunicação • Colaboração Online.</p>
+            <div class="card center" style="margin-top: 1.6rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <p style="font-size: 1.25rem; color: #fff;"><strong>"Interfaces mudam e novos programas surgem, mas a capacidade de compreender, investigar, organizar e resolver problemas acompanhará vocês em qualquer profissão."</strong></p>
+            </div>
+            <p class="center highlight-1" style="margin-top: 1.6rem; font-size: 1.35rem; font-weight: 700;">Parabéns a toda a turma pela conclusão do módulo de Noções de Software!</p>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 18</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) { currentSlide--; updateUI(); }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });
+
+        updateUI();
+    </script>
+</body>
+</html>
