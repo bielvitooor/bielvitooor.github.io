@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "gerado_em": "2026-12-02T18:37:14-03:00",
+  "gerado_em": "2026-12-03T21:20:05+00:00",
   "raiz": "cotec",
-  "commit": "144f9ea",
-  "total_arquivos": 57,
-  "total_pastas": 30,
+  "commit": "5f325e9",
+  "total_arquivos": 61,
+  "total_pastas": 31,
   "pastas": [
     {
       "caminho": "aula-1",
@@ -337,10 +337,24 @@
       "data": null,
       "ordem": null,
       "destaque": false,
-      "qtd_arquivos": 2,
-      "bytes": 309615,
+      "qtd_arquivos": 4,
+      "bytes": 628725,
       "publicado_em": "2026-12-02T18:32:36-03:00",
-      "atualizado_em": "2026-12-02T18:32:36-03:00"
+      "atualizado_em": "2026-12-03T18:19:52-03:00"
+    },
+    {
+      "caminho": "aula-31",
+      "nome": "aula-31",
+      "pai": "",
+      "titulo": "Aula 31 — Manutenção e Segurança: Placa-Mãe e Processador",
+      "descricao": "Raciocínio técnico com sintoma, hipótese e evidência; placa-mãe, chipset, barramentos e VRM; compatibilidade de socket, firmware e POST; funcionamento do processador, núcleos, threads, IPC, cache, TDP e thermal throttling; monitoramento de desempenho e identificação de gargalos.",
+      "data": null,
+      "ordem": null,
+      "destaque": false,
+      "qtd_arquivos": 2,
+      "bytes": 335720,
+      "publicado_em": "2026-12-03T18:19:52-03:00",
+      "atualizado_em": "2026-12-03T18:19:52-03:00"
     },
     {
       "caminho": "aula-5",
@@ -428,6 +442,54 @@
     }
   ],
   "arquivos": [
+    {
+      "caminho": "aula-31/resumo-aula-31.pdf",
+      "nome": "resumo-aula-31.pdf",
+      "pasta": "aula-31",
+      "ext": "pdf",
+      "bytes": 295002,
+      "publicado_em": "2026-12-03T18:19:52-03:00",
+      "atualizado_em": "2026-12-03T18:19:52-03:00",
+      "versionado": true,
+      "titulo": "Resumo da aula 31",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-31/index.html",
+      "nome": "index.html",
+      "pasta": "aula-31",
+      "ext": "html",
+      "bytes": 40718,
+      "publicado_em": "2026-12-03T18:19:52-03:00",
+      "atualizado_em": "2026-12-03T18:19:52-03:00",
+      "versionado": true,
+      "titulo": "Slide da aula 31",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-30/revisao-aula-30.pdf",
+      "nome": "revisao-aula-30.pdf",
+      "pasta": "aula-30",
+      "ext": "pdf",
+      "bytes": 308382,
+      "publicado_em": "2026-12-03T18:19:52-03:00",
+      "atualizado_em": "2026-12-03T18:19:52-03:00",
+      "versionado": true,
+      "titulo": "Revisão da aula 30 — PDF",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-30/revisao-aula-30.html",
+      "nome": "revisao-aula-30.html",
+      "pasta": "aula-30",
+      "ext": "html",
+      "bytes": 10728,
+      "publicado_em": "2026-12-03T18:19:52-03:00",
+      "atualizado_em": "2026-12-03T18:19:52-03:00",
+      "versionado": true,
+      "titulo": "Revisão da aula 30 — atividade",
+      "descricao": null
+    },
     {
       "caminho": "aula-30/resumo-aula-30.pdf",
       "nome": "resumo-aula-30.pdf",
