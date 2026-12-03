@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisão Aula 30 - Noções de Software - COTEC</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --black: #000000;
+            --dark-gray: #333333;
+            --light-gray: #eeeeee;
+            --border-color: #cccccc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif; color: var(--black); background: #ffffff;
+            line-height: 1.42; font-size: 9.8pt; padding: 20px; max-width: 800px; margin: 0 auto;
+        }
+
+        @media print {
+            @page { size: A4; margin: 0.95cm; }
+            body { padding: 0; max-width: 100%; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .avoid-break { page-break-inside: avoid; }
+        }
+
+        .header {
+            border-bottom: 3px solid var(--black); padding-bottom: 8px; margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: flex-end;
+        }
+
+        .header-title h1 { font-size: 14.5pt; font-weight: 700; text-transform: uppercase; }
+        .header-title h2 { font-size: 10pt; font-weight: 400; color: var(--dark-gray); }
+        .header-info { text-align: right; font-size: 8.8pt; color: var(--dark-gray); }
+
+        .student-bar {
+            display: flex; justify-content: space-between; gap: 15px;
+            margin-bottom: 14px; font-size: 9.5pt; font-weight: 600;
+        }
+        .student-field { border-bottom: 1px solid var(--black); flex: 1; padding-bottom: 2px; }
+
+        .section { margin-bottom: 14px; }
+        .section-title {
+            font-size: 10.8pt; font-weight: 700; background: var(--light-gray);
+            border-left: 4px solid var(--black); padding: 4px 10px; margin-bottom: 8px;
+        }
+
+        p, li { margin-bottom: 5px; text-align: justify; }
+        ul, ol { padding-left: 18px; }
+        strong { font-weight: 700; }
+
+        .case-box {
+            border: 1px solid var(--border-color); padding: 8px 10px;
+            margin-bottom: 8px; border-radius: 4px;
+        }
+        .write-line {
+            border-bottom: 1px solid #888; height: 18px; margin-top: 4px; width: 100%;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        th, td { border: 1px solid var(--border-color); padding: 5px 7px; text-align: left; font-size: 9.2pt; }
+        th { background-color: var(--light-gray); font-weight: 700; }
+        td.center, th.center { text-align: center; }
+
+        .lab-box {
+            border: 2px solid var(--black); padding: 10px 12px;
+            background: #fafafa; margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-title">
+            <h1>Revisão Geral do Módulo — Aula 30</h1>
+            <h2>Noções de Software (Aulas 21 a 30)</h2>
+        </div>
+        <div class="header-info">
+            <strong>COTEC</strong><br>
+            Prof. Gabriel Vítor<br>
+        </div>
+    </div>
+
+    <div class="student-bar">
+        <div class="student-field">Aluno(a):</div>
+        <div class="student-field" style="flex: 0.35;">Data: ____/____/2026</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Parte 1 — Análise de Situações Reais de Trabalho</div>
+
+        <div class="case-box avoid-break">
+            <p><strong>1. O Computador Lento (Aulas 22, 23 e 28):</strong> Um auxiliar administrativo abre 20 abas no navegador, o Excel, o Word e o Teams. O PC começa a travar. Ao abrir o <em>Gerenciador de Tarefas</em>, ele vê: <strong>CPU: 18% | Memória RAM: 95% | Disco (atividade): 10% | Espaço livre no SSD: 120 GB</strong>. O funcionário diz que precisa comprar um SSD maior. Ele está certo? O que está causando a lentidão e como resolver sem gastar dinheiro?</p>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+        </div>
+
+        <div class="case-box avoid-break">
+            <p><strong>2. O Currículo Travado e o Anexo Suspeito (Aulas 24 e 29):</strong> Uma candidata precisava enviar seu currículo em PDF por e-mail. Como o arquivo estava em <code>.docx</code>, ela apenas renomeou para <code>Curriculo.pdf</code> e enviou. Na mesma manhã, recebeu um e-mail do "Banco" dizendo que sua conta seria bloqueada em 10 minutos, com o anexo <code>Comprovante.pdf.exe</code>. Explique os dois problemas envolvidos nessa situação e qual a conduta correta em cada caso.</p>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+        </div>
+
+        <div class="case-box avoid-break">
+            <p><strong>3. A Instalação e o Desaparecimento (Aulas 27 e 28):</strong> Um técnico baixou um programa gratuito apenas para uso pessoal e instalou em 15 computadores da empresa clicando rapidamente em "Avançar". Dias depois, outro funcionário tentou remover o programa apagando a pasta dele em <code>C:\Program Files</code>. Cite <strong>dois erros graves</strong> cometidos nesse processo.</p>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+        </div>
+
+        <div class="case-box avoid-break">
+            <p><strong>4. O Arquivo na Nuvem que Sumiu (Aula 30):</strong> Uma equipe usa uma pasta do Google Drive sincronizada em 3 computadores. Um estagiário apagou uma planilha importante do seu computador achando que ela ficaria salva na nuvem. A planilha sumiu dos outros 2 computadores também. Por que isso aconteceu e onde a equipe pode tentar recuperar o arquivo?</p>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+        </div>
+    </div>
+
+    <div class="section avoid-break">
+        <div class="section-title">Parte 2 — Verdadeiro (V) ou Falso (F)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th class="center" style="width: 10%;">V / F</th>
+                    <th style="width: 90%;">Afirmação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="center">( &nbsp;&nbsp; )</td>
+                    <td><strong>a)</strong> Excluir o atalho de um programa na Área de Trabalho desinstala o software do computador.</td>
+                </tr>
+                <tr>
+                    <td class="center">( &nbsp;&nbsp; )</td>
+                    <td><strong>b)</strong> No Word, usar <em>Ctrl + Enter</em> insere uma quebra de página sem desalinhar o texto se você editar a página anterior depois.</td>
+                </tr>
+                <tr>
+                    <td class="center">( &nbsp;&nbsp; )</td>
+                    <td><strong>c)</strong> No Excel, a referência <code>$H$2</code> serve para travar a célula e impedir que ela mude ao arrastar a fórmula.</td>
+                </tr>
+                <tr>
+                    <td class="center">( &nbsp;&nbsp; )</td>
+                    <td><strong>d)</strong> A navegação privativa (guia anônima) garante anonimato total na internet, impedindo que sites e a rede da empresa vejam seu acesso.</td>
+                </tr>
+                <tr>
+                    <td class="center">( &nbsp;&nbsp; )</td>
+                    <td><strong>e)</strong> Limpar os <em>cookies</em> do navegador desconecta você de sistemas e sites onde estava logado.</td>
+                </tr>
+                <tr>
+                    <td class="center">( &nbsp;&nbsp; )</td>
+                    <td><strong>f)</strong> Ao enviar um comunicado por e-mail para 80 clientes que não se conhecem, o ideal é colocar os endereços no campo <em>Cco</em>.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section avoid-break">
+        <div class="section-title">Parte 3 — Escolha a Ferramenta e o Recurso Adequado</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 58%;">Necessidade Profissional</th>
+                    <th style="width: 42%;">Software e Recurso Indicado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1. Calcular o total de vendas e destacar em vermelho estoques abaixo de 5 unidades.</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>2. Redigir um contrato oficial mantendo o modelo original vazio intacto.</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>3. Pesquisar no Google um manual em PDF exclusivamente no site oficial do governo.</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>4. Compartilhar uma tabela de preços viva para 10 vendedores sem permitir que editem.</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>5. Apresentar resultados visuais em uma reunião sem poluir a tela com textões.</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section avoid-break">
+        <div class="section-title">Parte 4 — Desafio Prático no Laboratório (PC Zerado)</div>
+        <div class="lab-box">
+            <p><strong>Cenário:</strong> Você foi contratado como Operador de Computador e recebeu uma máquina vazia. Execute as etapas abaixo:</p>
+            <ol style="margin-top: 4px;">
+                <li>Em <strong>Documentos</strong>, crie a pasta <code>Revisao_Final_SeuNome</code> e ative a exibição de extensões no Explorador de Arquivos.</li>
+                <li>Abra o <strong>Excel</strong> em branco, crie uma mini tabela com 3 produtos (<em>Teclado R$ 80</em>, <em>Mouse R$ 40</em>, <em>Headset R$ 120</em>), quantidades (<em>2, 3, 1</em>), calcule o subtotal (<code>=B2*C2</code>) e o total geral com <code>=SOMA(...)</code>. Salve como <code>Orcamento.xlsx</code>.</li>
+                <li>Abra o <strong>Word</strong> em branco, escreva um breve ofício encaminhando o orçamento acima, insira uma quebra de página (<em>Ctrl + Enter</em>) para uma 2ª folha com assinatura e exporte como <code>Oficio_Entrega.pdf</code> (mantendo o <code>.docx</code> editável).</li>
+                <li>Crie um arquivo <code>Rascunho.txt</code>, exclua-o com <em>Delete</em> e restaure-o pela <strong>Lixeira</strong> para comprovar a recuperação.</li>
+            </ol>
+        </div>
+    </div>
+
+</body>
+</html>

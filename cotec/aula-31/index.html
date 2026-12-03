@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 31 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.6rem 4.2rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.8rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.15rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.95rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.48rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.38rem; }
+
+        p, li { font-size: 1.15rem; line-height: 1.46; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.45rem; padding-left: 1.8rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.45rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.35rem; top: 0.52rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.35rem; margin-top: 0.7rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.15rem; margin-top: 0.7rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.1rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.55rem; font-size: 1rem; color: #fff; }
+        th, td { padding: 0.42rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.12rem 0.42rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.6); border: 1px solid var(--glass-border);
+            border-radius: 10px; padding: 0.65rem 0.9rem; font-family: monospace;
+            font-size: 0.92rem; color: #34d399; overflow-x: auto; margin-top: 0.4rem;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Manutenção e Segurança de Computadores</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Aula 31: Arquitetura, Compatibilidade e Análise de Placa-Mãe e Processador</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Qualificação Profissional em Operador de Computador (Aula 31 / Dia 01 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1: POSTURA TÉCNICA E PLACA-MÃE
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. ANÁLISE E PLACA-MÃE</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Sintoma vs. Evidência, Integração, Barramentos e Circuitos VRM)</p>
+        </div>
+
+        <!-- Slide 3: Mudança de Perspectiva e Raciocínio Técnico -->
+        <div class="slide">
+            <h2>Do "O Que É" para o "Por Que Falha?"</h2>
+            <p><strong>Analogia do Mecânico:</strong> Um profissional não troca o motor inteiro só porque o carro não deu partida. Ele observa o fato, levanta hipóteses e busca evidências em testes.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Os 3 Pilares da Avaliação</h3>
+                    <ul style="font-size: 1.04rem;">
+                        <li><strong>Sintoma:</strong> comportamento observável (ex: <em>o PC está lento</em>).</li>
+                        <li><strong>Hipótese:</strong> explicação provável (ex: <em>CPU sobrecarregada ou térmica</em>).</li>
+                        <li><strong>Evidência:</strong> dado coletado que confirma ou descarta a hipótese.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Fato vs. Conclusão Precipitada</h3>
+                    <ul style="font-size: 1.04rem;">
+                        <li>Cliente diz: <em>"Meu processador queimou porque não liga."</em><br><span style="color:#fff;">Fato real: o computador não energiza.</span></li>
+                        <li>Cliente diz: <em>"A placa-mãe estragou porque não dá vídeo."</em><br><span style="color:#fff;">Fato real: não há sinal no monitor.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Placa-Mãe como Infraestrutura da Cidade -->
+        <div class="slide">
+            <h2>A Placa-Mãe como Infraestrutura de uma Cidade</h2>
+            <p>Ela não é apenas uma tábua onde se encaixam peças: define <strong>limites de energia, velocidade de comunicação e suporte</strong> para todo o sistema.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Mapa Urbano do Hardware</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Socket (LGA / PGA):</strong> encaixe elétrico do processador.</li>
+                        <li><strong>Chipset (Central de Distribuição):</strong> coordena USBs, SATA e pistas extras.</li>
+                        <li><strong>Barramentos (Rodovias):</strong> pistas PCI Express (<code>x1, x4, x16</code>) transportam dados entre CPU, vídeo e M.2.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Placa Cara Deixa o PC Mais Rápido?</h3>
+                    <p style="font-size: 1.04rem;">Trocar apenas a placa-mãe mantendo o mesmo processador, RAM e SSD <strong>não dobra a velocidade</strong> do computador.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;">Ela influencia indiretamente pela estabilidade elétrica, geração PCIe, suporte a memórias mais rápidas e recursos de expansão.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Alimentação, VRM e Estabilidade -->
+        <div class="slide">
+            <h2>Circuitos de Alimentação (VRM) e Estabilidade</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">VRM: Regulação de Água na Residência</h3>
+                    <p style="font-size: 1.04rem;">A fonte entrega energia geral, mas o processador exige tensões baixas e estáveis. O <strong>VRM</strong> (<em>Voltage Regulator Module</em>) usa MOSFETs, indutores, capacitores e dissipadores para entregar energia limpa.</p>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Caso: Funciona no Word, Desliga no Vídeo</h3>
+                    <p style="font-size: 1.04rem;">Um PC trabalha normal em textos e e-mails, mas <strong>desliga sozinho</strong> ao renderizar vídeos.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;">Sob carga pesada, o consumo e o calor disparam. Hipóteses a investigar: temperatura elevada, refrigeração falha, fonte ou VRM instável.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2: COMPATIBILIDADE, FIRMWARE E IDENTIFICAÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. COMPATIBILIDADE E FIRMWARE</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Critérios Técnicos, Formatos, BIOS/UEFI, POST e Radiografia do PC)</p>
+        </div>
+
+        <!-- Slide 7: Compatibilidade Além do Encaixe Físico -->
+        <div class="slide">
+            <h2>Compatibilidade: A Tomada e a Peça Automotiva</h2>
+            <p>Encaixar fisicamente no mesmo socket <strong>não garante</strong> que o processador vá ligar. É obrigatório conferir quatro camadas:</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Checklist de Compatibilidade</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>1. Socket:</strong> interface física e elétrica compatível.</li>
+                        <li><strong>2. Chipset e Lista Oficial:</strong> suporte confirmado no site do fabricante da placa.</li>
+                        <li><strong>3. Versão do Firmware (BIOS/UEFI):</strong> processadores mais novos exigem atualização prévia.</li>
+                        <li><strong>4. Energia e Refrigeração:</strong> VRM e cooler compatíveis com o TDP.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 01: O Consultor de Hardware</h3>
+                    <p style="font-size: 0.98rem;"><strong>Placa A</strong> (Socket S1, Firmware 1.0): aceita P100; P200 exige Firmware 2.0.<br><strong>Placa B</strong> (Socket S1, Firmware 1.0): aceita P200; P300 exige Firmware 2.0.<br><em>Processador P400 usa Socket S2.</em></p>
+                    <ul style="font-size: 0.98rem; margin-top: 0.45rem;">
+                        <li><strong>Cliente 1:</strong> tem Placa A e quer troca imediata sem atualizar firmware. Qual CPU indicar?</li>
+                        <li><strong>Cliente 2:</strong> tem Placa B e quer comprar o P300. O que precisa fazer?</li>
+                        <li><strong>Cliente 3:</strong> achou P400 em promoção para a Placa A. Funciona?</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Formatos, BIOS/UEFI e POST -->
+        <div class="slide">
+            <h2>Formatos de Placa, BIOS/UEFI e Diagnóstico POST</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="highlight-3">Imóveis e Equipamentos Proprietários</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>ATX (305&times;244 mm):</strong> máxima expansão.</li>
+                        <li><strong>Micro-ATX (244&times;244 mm):</strong> equilíbrio e custo.</li>
+                        <li><strong>Mini-ITX (170&times;170 mm):</strong> compacto (não é mais lento, mas tem menos slots).</li>
+                        <li><strong>Atenção:</strong> PCs corporativos de marca podem usar formatos e fontes <em>proprietários</em> incompatíveis com peças padrão.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Firmware, Boot e POST</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>BIOS / UEFI:</strong> firmware armazenado na placa que acorda e testa o hardware antes do Windows.</li>
+                        <li><strong>POST (Power-On Self-Test):</strong> checklist inicial. Falhas geram bipes ou LEDs (<em>CPU, DRAM, VGA, BOOT</em>).</li>
+                        <li><strong>Caso real:</strong> se aparece <em>"Dispositivo de boot não encontrado"</em>, placa-mãe e vídeo funcionaram — investigue o SSD ou o sistema.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Prática 02 - Radiografia do Computador (PC Zerado) -->
+        <div class="slide">
+            <h2>Prática 02: Radiografia Técnica do Seu Computador</h2>
+            <p>Usem as ferramentas nativas do Windows (sem abrir o gabinete e sem alterar BIOS) e consultem o manual oficial do fabricante na web:</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-1">1. Via Interface Gráfica</h3>
+                    <p style="font-size: 1.04rem;">Pressionem <code>Windows + R</code>, digitem <code>msinfo32</code> e anotem:</p>
+                    <ul style="font-size: 1.02rem; margin-top: 0.4rem;">
+                        <li>Fabricante e Produto da <strong>Placa-base</strong> (placa-mãe);</li>
+                        <li>Modelo do <strong>Processador</strong>;</li>
+                        <li>Versão/Data do <strong>BIOS</strong> e Modo (UEFI ou Herdado).</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-2">2. Via PowerShell (Consulta Segura)</h3>
+                    <pre>Get-CimInstance Win32_BaseBoard | Select Manufacturer, Product</pre>
+                    <pre>Get-CimInstance Win32_Processor | Select Name, NumberOfCores, NumberOfLogicalProcessors</pre>
+                    <p style="font-size: 0.98rem; margin-top: 0.45rem;">Pesquisem o modelo encontrado no site do fabricante para identificar socket e RAM máxima.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3: FUNCIONAMENTO INTERNO DO PROCESSADOR
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. POR DENTRO DO PROCESSADOR</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(Ciclo de Instruções, Núcleos, Threads, IPC, Cache e Temperatura)</p>
+        </div>
+
+        <!-- Slide 11: Ciclo de Instruções e Paralelismo -->
+        <div class="slide">
+            <h2>Ciclo de Instruções, Núcleos e Threads</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Ordem de Serviço e Estruturas</h3>
+                    <p style="font-size: 1.02rem;"><strong>Ciclo:</strong> <code>Buscar &rarr; Decodificar &rarr; Executar (ULA) &rarr; Registrar</code>.</p>
+                    <ul style="font-size: 1.02rem; margin-top: 0.45rem;">
+                        <li><strong>Núcleo (Bancada):</strong> unidade física capaz de executar instruções.</li>
+                        <li><strong>Thread / SMT / Hyper-Threading:</strong> permite a um núcleo físico organizar dois fluxos de trabalho aproveitando pausas de espera (não dobra o desempenho bruto).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Por Que Mais Núcleos Nem Sempre Dobram?</h3>
+                    <p style="font-size: 1.03rem;"><strong>Tarefa Paralela:</strong> organizar 40 documentos independentes em ordem alfabética divide-se fácil entre 4 núcleos.</p>
+                    <p style="font-size: 1.03rem; margin-top: 0.5rem; color: #fff;"><strong>Tarefa Sequencial (Lei de Amdahl):</strong> cálculos onde <code>B</code> depende do resultado de <code>A</code> criam fila — núcleos extras ficam ociosos esperando a etapa anterior.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Frequência vs IPC e Hierarquia de Cache -->
+        <div class="slide">
+            <h2>Frequência (GHz) vs. IPC e Hierarquia de Cache</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Máquinas de Produção (GHz &times; IPC)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Frequência (GHz):</strong> ciclos por segundo (não é igual a instruções por segundo).</li>
+                        <li><strong>IPC:</strong> quantas instruções a microarquitetura entrega por ciclo.</li>
+                        <li><strong>Exemplo:</strong> Máquina A faz 100 ciclos &times; 1 peça = <code>100</code>. Máquina B faz 80 ciclos &times; 2 peças = <code>160</code> (mais rápida mesmo com menos GHz).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Oficina de Ferramentas (Memória Cache)</h3>
+                    <p style="font-size: 1.02rem;">Quanto mais perto da mão do mecânico, mais rápido e menor é o espaço:</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.45rem; color: #fff;"><code>Registradores (na mão) &rarr; Cache L1 (bancada) &rarr; L2 (gaveta) &rarr; L3 (armário) &rarr; RAM (almoxarifado) &rarr; SSD (depósito)</code>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Temperatura, TDP e Thermal Throttling -->
+        <div class="slide">
+            <h2>TDP, Refrigeração e Thermal Throttling</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Proteção Térmica do Motor</h3>
+                    <ul style="font-size: 1.04rem;">
+                        <li><strong>TDP:</strong> referência de dimensionamento térmico para o sistema de refrigeração (pasta térmica, dissipador, ventoinha e fluxo do gabinete).</li>
+                        <li><strong>Thermal Throttling:</strong> quando o processador atinge limites térmicos críticos, ele reduz automaticamente frequência e tensão para não queimar.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Caso: Começa Rápido e Fica Lento</h3>
+                    <p style="font-size: 1.04rem;">Um programa abre rápido, mas após 10 minutos o PC fica travando; ao descansar desligado, volta ao normal.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;"><strong>Hipóteses a investigar:</strong> pasta térmica seca, cooler solto/sujo causando <em>throttling</em>, ou consumo crescente de memória RAM.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4: MONITORAMENTO, GARGALOS E DECISÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. MONITORAMENTO E GARGALOS</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Laboratório de Desempenho, Gargalos, Escolha Técnica e Raciocínio)</p>
+        </div>
+
+        <!-- Slide 15: Prática 03 - Laboratório de Desempenho -->
+        <div class="slide">
+            <h2>Prática 03: Laboratório de Desempenho no Windows</h2>
+            <p>Abram o <strong>Gerenciador de Tarefas</strong> (<code>Ctrl + Shift + Esc</code> &gt; <strong>Desempenho &gt; CPU</strong>) e observem <em>Utilização</em>, <em>Velocidade</em>, <em>Núcleos</em> e <em>Processadores lógicos</em> em 4 cenários:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 34%;">Cenário Testado</th><th style="width: 24%;">CPU (%)</th><th style="width: 42%;">O Que Observar</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>1. Repouso (1 min sem mexer)</strong></td><td><em>Registrar</em></td><td>Uso baixo e processos em segundo plano.</td></tr>
+                    <tr><td><strong>2. Abertura (Word + Navegador + Calc)</strong></td><td><em>Registrar</em></td><td>Pico rápido ao abrir e queda após estabilizar.</td></tr>
+                    <tr><td><strong>3. Reprodução de vídeo online</strong></td><td><em>Registrar</em></td><td>Oscilação da CPU e participação da GPU.</td></tr>
+                    <tr><td><strong>4. Alternância e cálculos</strong></td><td><em>Registrar</em></td><td>Variação dinâmica da frequência (GHz).</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 16: Gargalos e Interpretação -->
+        <div class="slide">
+            <h2>Interpretando Uso de CPU e Gargalos</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">CPU em 100% Significa Defeito?</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Picos ao abrir apps:</strong> comportamento normal.</li>
+                        <li><strong>100% contínuo em tarefa pesada:</strong> esperado em renderização/compactação.</li>
+                        <li><strong>Uso alto sem nada aberto:</strong> merece investigação (atualização do Windows ou processo anormal).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Linha de Produção (Gargalo)</h3>
+                    <p style="font-size: 1.03rem;">Se uma máquina embala 40 peças/hora, dobrar a velocidade da máquina anterior não acelera a fábrica.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.45rem; color: #fff;"><strong>Caso Real:</strong> Empresa trocou a CPU, mas o PC continua lento ao abrir apps: <em>CPU 18% | RAM 48% | Disco 100%</em>. O gargalo estava no armazenamento (HD lento), não no processador.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Prática 04 - O Consultor de uma Empresa -->
+        <div class="slide">
+            <h2>Prática 04: Escolha Técnica de Processadores</h2>
+            <table class="tabela-processadores">
+                <thead>
+                    <tr><th>Modelo</th><th>Núcleos / Threads</th><th>Freq. Máx / Cache</th><th>Single-Core</th><th>Multi-Core</th><th>Preço</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Proc. A</strong></td><td>4 / 8</td><td>4,0 GHz / 8 MB</td><td>100 pts</td><td>400 pts</td><td>R$ 450</td></tr>
+                    <tr><td><strong>Proc. B</strong></td><td>6 / 12</td><td>4,8 GHz / 24 MB</td><td>155 pts</td><td>850 pts</td><td>R$ 850</td></tr>
+                    <tr><td><strong>Proc. C</strong></td><td>8 / 16</td><td>4,5 GHz / 32 MB</td><td>145 pts</td><td>1.200 pts</td><td>R$ 1.400</td></tr>
+                </tbody>
+            </table>
+            <div class="card" style="margin-top: 0.7rem; background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                <p style="font-size: 1.02rem;"><strong>Indiquem o melhor custo-benefício para cada cliente:</strong> (1) <em>Escritório</em> (Word/E-mail, até R$ 600) &bull; (2) <em>Desenvolvimento</em> (Multitarefa, até R$ 1.000) &bull; (3) <em>Produtora de Vídeo</em> (Renderização paralela, até R$ 1.500).<br><strong class="warning">Imprevisto:</strong> A empresa quer manter as placas-mãe atuais. O que checar antes de fechar a compra?</p>
+            </div>
+        </div>
+
+        <!-- Slide 18: Encerramento -->
+        <div class="slide">
+            <h2>Método de Raciocínio Técnico e Próxima Aula</h2>
+            <div class="card" style="border-color: var(--accent-1);">
+                <h3 class="highlight-1">Sequência de Investigação do Módulo</h3>
+                <p style="font-size: 1.12rem; margin-top: 0.45rem; color: #fff;"><code>1. Observar &rarr; 2. Contextualizar &rarr; 3. Formular Hipóteses &rarr; 4. Verificar Evidências &rarr; 5. Interpretar &rarr; 6. Decidir &rarr; 7. Validar</code></p>
+            </div>
+            <div class="card center" style="margin-top: 1.3rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <h3 class="highlight-2">Na Próxima Aula (Aula 32)</h3>
+                <p style="margin-top: 0.55rem;">Aprofundaremos <strong>Memória RAM, Armazenamento e Periféricos</strong>: latência, Dual Channel, paginação, saúde de discos (SMART) e identificação de gargalos.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 18</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) { currentSlide--; updateUI(); }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });
+
+        updateUI();
+    </script>
+</body>
+</html>

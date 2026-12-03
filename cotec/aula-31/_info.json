@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 31 — Manutenção e Segurança: Placa-Mãe e Processador",
+  "descricao": "Raciocínio técnico com sintoma, hipótese e evidência; placa-mãe, chipset, barramentos e VRM; compatibilidade de socket, firmware e POST; funcionamento do processador, núcleos, threads, IPC, cache, TDP e thermal throttling; monitoramento de desempenho e identificação de gargalos.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 31"
+    },
+    "resumo-aula-31.pdf": {
+      "titulo": "Resumo da aula 31"
+    }
+  }
+}
