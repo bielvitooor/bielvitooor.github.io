@@ -576,7 +576,14 @@ const EXT = {
   ipynb:{r:'Notebook',g:'codigo',i:'ri-book-2-line',a:'baixar'},
 };
 const PADRAO = {r:'Arquivo',g:'outro',i:'ri-file-3-line',a:'baixar'};
-const tipoDe = (ext) => EXT[(ext || '').toLowerCase()] || PADRAO;
+const tipoDe = (entrada) => {
+  const ext = (typeof entrada === 'string' ? entrada : entrada?.ext || '').toLowerCase();
+  // Apenas o index.html de cada pasta e um slide; outros HTML sao documentos.
+  if (ext === 'html' && typeof entrada === 'object' && !/(^|\/)index\.html$/i.test(entrada.caminho || '')) {
+    return {r:'Documento',g:'documento',i:'ri-file-text-line',a:'abrir'};
+  }
+  return EXT[ext] || PADRAO;
+};
 
 const GRUPOS = [
   {id:'slide', rotulo:'Slides', i:'ri-slideshow-3-line'},
@@ -786,17 +793,17 @@ function ordenar(lista) {
   switch (E.ordem) {
     case 'data-asc': return l.sort((a, b) => (a.publicado_em || '').localeCompare(b.publicado_em || '') || a.nome.localeCompare(b.nome, 'pt-BR'));
     case 'nome-asc': return l.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', {numeric:true}));
-    case 'tipo': return l.sort((a, b) => tipoDe(a.ext).r.localeCompare(tipoDe(b.ext).r) || a.nome.localeCompare(b.nome, 'pt-BR', {numeric:true}));
+    case 'tipo': return l.sort((a, b) => tipoDe(a).r.localeCompare(tipoDe(b).r) || a.nome.localeCompare(b.nome, 'pt-BR', {numeric:true}));
     case 'tamanho-desc': return l.sort((a, b) => (b.bytes || 0) - (a.bytes || 0));
     default: return l.sort((a, b) => (b.publicado_em || '').localeCompare(a.publicado_em || '') || a.nome.localeCompare(b.nome, 'pt-BR', {numeric:true}));
   }
 }
 function filtrar(lista) {
   let l = lista;
-  if (E.filtro !== 'todos') l = l.filter((a) => tipoDe(a.ext).g === E.filtro);
+  if (E.filtro !== 'todos') l = l.filter((a) => tipoDe(a).g === E.filtro);
   if (E.busca) {
     const t = E.busca.toLocaleLowerCase('pt-BR');
-    l = l.filter((a) => (a.caminho + ' ' + (a.titulo || '') + ' ' + tipoDe(a.ext).r).toLocaleLowerCase('pt-BR').includes(t));
+    l = l.filter((a) => (a.caminho + ' ' + (a.titulo || '') + ' ' + tipoDe(a).r).toLocaleLowerCase('pt-BR').includes(t));
   }
   return l;
 }
@@ -809,15 +816,15 @@ const pastaPor = (caminho) => E.pastas.find((p) => p.caminho === caminho);
    ============================================================ */
 function cartaoPasta(p) {
   const dentro = E.arquivos.filter((a) => a.pasta === p.caminho || a.pasta.startsWith(p.caminho + '/'));
-  const slide = dentro.find((a) => tipoDe(a.ext).g === 'slide');
-  const docs = dentro.filter((a) => tipoDe(a.ext).g !== 'slide').length;
+  const slide = dentro.find((a) => tipoDe(a).g === 'slide');
+  const docs = dentro.filter((a) => tipoDe(a).g !== 'slide').length;
   const titulo = p.titulo || tituloPasta(p.nome);
   const num = selo(p.nome);
   const qtdSub = filhasDe(p.caminho).length;
   const quando = p.atualizado_em || p.publicado_em;
 
   const tags = [];
-  if (slide) tags.push(`<span class="tag"><i class="ri-slideshow-3-line"></i>${dentro.filter((a) => tipoDe(a.ext).g === 'slide').length} slide${dentro.filter((a) => tipoDe(a.ext).g === 'slide').length > 1 ? 's' : ''}</span>`);
+  if (slide) tags.push(`<span class="tag"><i class="ri-slideshow-3-line"></i>${dentro.filter((a) => tipoDe(a).g === 'slide').length} slide${dentro.filter((a) => tipoDe(a).g === 'slide').length > 1 ? 's' : ''}</span>`);
   if (docs) tags.push(`<span class="tag"><i class="ri-attachment-2"></i>${docs} arquivo${docs > 1 ? 's' : ''}</span>`);
   if (qtdSub) tags.push(`<span class="tag"><i class="ri-folder-3-line"></i>${qtdSub} pasta${qtdSub > 1 ? 's' : ''}</span>`);
   if (p.bytes) tags.push(`<span class="tag"><i class="ri-hard-drive-2-line"></i>${tamanho(p.bytes)}</span>`);
@@ -844,7 +851,7 @@ function cartaoPasta(p) {
 }
 
 function linhaArquivo(a, mostrarPasta) {
-  const t = tipoDe(a.ext);
+  const t = tipoDe(a);
   const cor = COR[t.g] || COR.outro;
   const href = urlArquivo(a.caminho);
   const titulo = a.titulo || a.nome;
@@ -936,7 +943,7 @@ function renderTudo() {
 function renderStats() {
   if (E.carregando) return;
   const aulas = E.pastas.filter((p) => !(p.pai ?? p.caminho.split('/').slice(0, -1).join('/')) && p.caminho !== 'simulador-3d').length;
-  const slides = E.arquivos.filter((a) => tipoDe(a.ext).g === 'slide').length;
+  const slides = E.arquivos.filter((a) => tipoDe(a).g === 'slide').length;
   const ultima = E.arquivos.map((a) => a.publicado_em).filter(Boolean).sort().pop();
   const partes = [
     `<span class="stat"><i class="ri-folder-3-line"></i><b>${aulas}</b> ${aulas === 1 ? 'pasta' : 'pastas'}</span>`,
@@ -951,7 +958,7 @@ function renderChips() {
   if (E.carregando) return;
   const base = E.busca ? E.arquivos : (E.vista === 'linha' || !E.rota ? E.arquivos : E.arquivos.filter((a) => a.pasta === E.rota || a.pasta.startsWith(E.rota + '/')));
   const conta = {};
-  for (const a of base) { const g = tipoDe(a.ext).g; conta[g] = (conta[g] || 0) + 1; }
+  for (const a of base) { const g = tipoDe(a).g; conta[g] = (conta[g] || 0) + 1; }
   const disponiveis = GRUPOS.filter((g) => conta[g.id]);
   if (disponiveis.length < 2) { $('#chips').innerHTML = ''; return; }
   $('#chips').innerHTML = [
@@ -1021,7 +1028,7 @@ function renderConteudo() {
   const sub = filhasDe(E.rota).filter((p) => !(E.rota === '' && p.caminho === 'simulador-3d'));
   let soltos = ordenar(filtrar(soltosEm(E.rota)));
   if (E.rota && E.ordem === 'data-desc') {
-    soltos = [...soltos].sort((a, b) => (tipoDe(b.ext).g === 'slide') - (tipoDe(a.ext).g === 'slide'));
+    soltos = [...soltos].sort((a, b) => (tipoDe(b).g === 'slide') - (tipoDe(a).g === 'slide'));
   }
 
   if (E.rota) {
