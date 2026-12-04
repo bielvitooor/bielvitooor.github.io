@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 32 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.6rem 4.2rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.8rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.15rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.95rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.48rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.38rem; }
+
+        p, li { font-size: 1.15rem; line-height: 1.46; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.45rem; padding-left: 1.8rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.45rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.35rem; top: 0.52rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.35rem; margin-top: 0.7rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.15rem; margin-top: 0.7rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.1rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.55rem; font-size: 1rem; color: #fff; }
+        th, td { padding: 0.42rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.12rem 0.42rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.6); border: 1px solid var(--glass-border);
+            border-radius: 10px; padding: 0.65rem 0.9rem; font-family: monospace;
+            font-size: 0.92rem; color: #34d399; overflow-x: auto; margin-top: 0.4rem;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Memória, Armazenamento e Periféricos</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Aula 32: Desempenho, Compatibilidade, Integridade e Gargalos</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 32 / Dia 02 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1: MEMÓRIA RAM E PAGINAÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. MEMÓRIA RAM E PAGINAÇÃO</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Hierarquia, Latência, Canais, Compatibilidade e Sobrecarga)</p>
+        </div>
+
+        <!-- Slide 3: Hierarquia de Memória e Gargalos -->
+        <div class="slide">
+            <h2>Por Que um Bom Processador Ainda Fica Lento?</h2>
+            <p><strong>Analogia da Biblioteca:</strong> Consultar uma nota na mão (<em>Registradores</em>) ou um livro na mesa (<em>RAM</em>) é muito mais rápido do que ir buscar no arquivo morto (<em>HD/SSD</em>).</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Cenário de Desequilíbrio</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>CPU:</strong> 8 núcleos / 16 threads (forte).</li>
+                        <li><strong>Memória RAM:</strong> 4 GB (limitada).</li>
+                        <li><strong>Armazenamento:</strong> HD mecânico (lento).</li>
+                        <li>Resultado: a CPU fica ociosa esperando dados do disco e da RAM.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Caso: Demora para Abrir, Mas Edita Normal</h3>
+                    <p style="font-size: 1.03rem;">O Word demora 20 segundos para abrir, mas depois de aberto funciona perfeitamente.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;"><strong>Investigação:</strong> o gargalo está no carregamento inicial (armazenamento ou suplementos), e não na capacidade da CPU.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Capacidade, Taxa de Transferência e Latência -->
+        <div class="slide">
+            <h2>Capacidade, Taxa (MT/s) e Latência CAS (CL)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Bancada, Caminhão e Motocicleta</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Capacidade (GB):</strong> tamanho da bancada de trabalho simultâneo.</li>
+                        <li><strong>Taxa de Transferência (MT/s):</strong> volume transportado por segundo (caminhão). <em>DDR (Double Data Rate)</em> transfere 2x por ciclo (ex: DDR4-3200 = 3.200 MT/s a 1.600 MHz).</li>
+                        <li><strong>Latência:</strong> tempo de espera para iniciar a entrega (motocicleta).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Comparando Latência Real (CL)</h3>
+                    <table class="tabela-memoria">
+                        <thead><tr><th>Memória</th><th>CL</th><th>Tempo CAS Teórico</th></tr></thead>
+                        <tbody>
+                            <tr><td>DDR4-3200</td><td>CL16</td><td>10,00 ns</td></tr>
+                            <tr><td>DDR4-3600</td><td>CL18</td><td>10,00 ns</td></tr>
+                            <tr><td>DDR5-6000</td><td>CL30</td><td>10,00 ns</td></tr>
+                            <tr><td>DDR5-4800</td><td>CL40</td><td>16,67 ns</td></tr>
+                        </tbody>
+                    </table>
+                    <p style="font-size: 0.96rem; margin-top: 0.4rem;">Comparar apenas o número CL sem olhar a taxa MT/s gera conclusões erradas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Canais de Memória e Compatibilidade -->
+        <div class="slide">
+            <h2>Canais de Memória e Compatibilidade Física</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Caixas do Supermercado (Dual Channel)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>1 módulo de 16 GB (Single):</strong> 1 caixa aberto (~25,6 GB/s em DDR4-3200).</li>
+                        <li><strong>2 módulos de 8 GB (Dual):</strong> 2 caixas simultâneos (~51,2 GB/s teóricos).</li>
+                        <li>Beneficia mais vídeos integrados e tarefas intensivas em memória.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Critérios Antes de Comprar RAM</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Geração:</strong> DDR3, DDR4 e DDR5 têm encaixes incompatíveis entre si.</li>
+                        <li><strong>Formato:</strong> <em>DIMM</em> (desktop) vs. <em>SO-DIMM</em> (notebook).</li>
+                        <li><strong>Mistura e Perfis:</strong> módulos diferentes nivelam por baixo ou geram instabilidade; perfis <em>XMP/EXPO</em> exigem suporte da placa.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Memória Virtual, Paginação e Prática 01 -->
+        <div class="slide">
+            <h2>Memória Virtual, Paginação e Prática 01</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Bancada Cheia e Almoxarifado (Thrashing)</h3>
+                    <p style="font-size: 1.03rem;">Quando a RAM lota, o Windows move dados temporários para o <strong>arquivo de paginação</strong> no SSD/HD.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;">Se o sistema passa mais tempo trocando páginas entre RAM e disco do que processando (<em>thrashing</em>), o PC trava mesmo com a CPU em 25%.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Prática 01: Para Onde Vai a Memória?</h3>
+                    <ol style="font-size: 1.02rem; line-height: 1.58;">
+                        <li>Pressionem <code>Ctrl + Shift + Esc</code> &gt; <strong>Desempenho &gt; Memória</strong>.</li>
+                        <li>Anotem: <em>Em uso</em>, <em>Disponível</em>, <em>Em cache</em>, <em>Confirmada</em>, <em>Velocidade</em> e <em>Slots usados</em>.</li>
+                        <li>Abram 3 programas, fechem 1 e observem por que a RAM usada não volta exatamente ao valor inicial.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2: DISPOSITIVOS DE ARMAZENAMENTO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. DISPOSITIVOS DE ARMAZENAMENTO</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(HD vs. SSD, NAND, SATA, M.2, NVMe, Sequencial vs. Aleatório)</p>
+        </div>
+
+        <!-- Slide 8: HD Mecânico vs SSD (NAND) -->
+        <div class="slide">
+            <h2>Por Dentro do HD Mecânico e do SSD (NAND)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">HD: Toca-Discos Mecânico</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Pratos giratórios (<code>5.400</code> ou <code>7.200 RPM</code>) e braço atuador mecânico.</li>
+                        <li>Latência rotacional de 4 a 5,5 ms apenas para o prato alinhar.</li>
+                        <li><strong>Alerta físico:</strong> ruídos estranhos ou cliques exigem backup imediato antes de insistir em testes.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">SSD: Arquivo Eletrônico (NAND Flash)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Sem partes móveis; usa chips <strong>NAND</strong> (<em>SLC, MLC, TLC, QLC</em> — de 1 a 4 bits por célula), controladora e firmware.</li>
+                        <li><strong>Balcão de Recebimento:</strong> quando o <em>cache de escrita</em> rápida enche em cópias muito longas, a velocidade cai.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Formato vs Interface vs Protocolo -->
+        <div class="slide">
+            <h2>Formato, Interface e Protocolo: Veículo, Estrada e Regras</h2>
+            <p>Nem todo SSD <strong>M.2</strong> é <strong>NVMe</strong>. M.2 (ex: <code>2280</code> = 22&times;80 mm) define apenas o tamanho físico do módulo.</p>
+            <table class="tabela-armazenamento">
+                <thead>
+                    <tr><th>Dispositivo</th><th>Formato (Veículo)</th><th>Interface (Estrada)</th><th>Protocolo (Regras)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>HD Convencional</strong></td><td>3,5" ou 2,5"</td><td>SATA</td><td>AHCI</td></tr>
+                    <tr><td><strong>SSD SATA</strong></td><td>2,5"</td><td>SATA</td><td>AHCI</td></tr>
+                    <tr><td><strong>SSD M.2 SATA</strong></td><td>M.2 (ex: 2280)</td><td>SATA</td><td>AHCI</td></tr>
+                    <tr><td><strong>SSD M.2 NVMe</strong></td><td>M.2 (ex: 2280)</td><td>PCI Express (PCIe)</td><td>NVMe</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 10: Desempenho Sequencial vs Aleatório e Prática 02 -->
+        <div class="slide">
+            <h2>Leitura Sequencial vs. Aleatória e Prática 02</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Livro vs. Dicionário (MB/s vs. IOPS)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Sequencial (MB/s):</strong> ler 50 páginas seguidas (copiar vídeo de 10 GB: ~67s no HD, ~18s no SATA, ~3s no NVMe).</li>
+                        <li><strong>Aleatório (IOPS):</strong> buscar 50 palavras espalhadas no dicionário (ligar o Windows, abrir apps). É onde o SSD transforma o PC.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 02: O Anúncio Incompleto</h3>
+                    <p style="font-size: 0.98rem;">Temos 3 SSDs à venda: <strong>(A) 2,5" SATA</strong> | <strong>(B) M.2 SATA 2280</strong> | <strong>(C) M.2 NVMe PCIe 2280</strong>.</p>
+                    <p style="font-size: 0.98rem; margin-top: 0.45rem;">Qual indicar para: <strong>PC 1</strong> (só baia 2,5" SATA), <strong>PC 2</strong> (M.2 só SATA), <strong>PC 3</strong> (M.2 só NVMe) e <strong>PC 4</strong> (manual diz apenas "possui slot M.2")?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3: INTEGRIDADE, SMART E GARGALOS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. INTEGRIDADE E GARGALOS</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(TBW, Wear Leveling, SMART, TRIM e Monitoramento de Recursos)</p>
+        </div>
+
+        <!-- Slide 12: Vida Útil, TBW, SMART e TRIM -->
+        <div class="slide">
+            <h2>Vida Útil, SMART, Wear Leveling e TRIM</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Quilometragem e Rodízio de Frota</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>TBW (Terabytes Written):</strong> referência de resistência de escrita para garantia (ex: 300 TBW a 30 GB/dia &approx; 27 anos).</li>
+                        <li><strong>Wear Leveling:</strong> distribui gravações entre todas as células NAND para não desgastar só uma área.</li>
+                        <li><strong>TRIM:</strong> avisa o SSD quais blocos apagados estão livres para reuso.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Painel de Advertências (SMART)</h3>
+                    <p style="font-size: 1.02rem;">Monitora temperatura, horas de uso, setores realocados/pendentes e desgaste.</p>
+                    <pre>Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus, Size</pre>
+                    <p style="font-size: 0.96rem; margin-top: 0.45rem;"><em>Atenção:</em> SMART saudável não garante ausência de falha futura, e HD com setores ruins exige backup imediato.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Monitoramento Real (Disco 100% e resmon) -->
+        <div class="slide">
+            <h2>Disco em 100% &ne; Disco Cheio e Monitor de Recursos</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Estacionamento e Portão Congestionado</h3>
+                    <p style="font-size: 1.03rem;">Um disco com 70% de espaço livre pode marcar <strong>100% de tempo de atividade</strong> se muitos processos estiverem lendo/gravando ao mesmo tempo (portão travado).</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.45rem; color: #fff;">Observe sempre o <strong>Tempo de Resposta (ms)</strong> em <em>Desempenho &gt; Disco</em>.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Monitor de Recursos (<code>Windows + R &rarr; resmon</code>)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Mostra em detalhes quais processos lêem/escrevem arquivos no disco.</li>
+                        <li>Exibe <strong>Falhas graves de página</strong> na aba Memória (dados buscados no disco por falta de espaço na RAM).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Prática 03 e 04 - Análise de Gargalos -->
+        <div class="slide">
+            <h2>Prática 03 &amp; 04: Qual Recurso Merece Investigação?</h2>
+            <p>Analisem os indicadores de 4 computadores lentos (o % de Disco refere-se ao <em>tempo de atividade</em>) e defendam hipóteses técnicas:</p>
+            <table class="tabela-chamados">
+                <thead>
+                    <tr><th>Equipamento</th><th>CPU</th><th>RAM</th><th>Disco</th><th>Sintoma Relatado</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Computador A</strong></td><td>22%</td><td><strong>97%</strong></td><td><strong>100%</strong></td><td>Lentidão severa com muitas abas e planilhas abertas</td></tr>
+                    <tr><td><strong>Computador B</strong></td><td><strong>100%</strong></td><td>45%</td><td>12%</td><td>Lentidão geral (e se estiver renderizando um vídeo?)</td></tr>
+                    <tr><td><strong>Computador C</strong></td><td>15%</td><td>42%</td><td><strong>100%</strong></td><td>Demora para abrir apps (e se estiver atualizando o Windows?)</td></tr>
+                    <tr><td><strong>Computador D</strong></td><td>18%</td><td>51%</td><td>6%</td><td>Apenas um sistema web está lento; programas locais normais</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4: PERIFÉRICOS E INVESTIGAÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. PERIFÉRICOS E DIAGNÓSTICO</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Interfaces USB, Gargalos de Conexão, Energia e Investigação Lógica)</p>
+        </div>
+
+        <!-- Slide 16: Comunicação, Interfaces USB e Alimentação -->
+        <div class="slide">
+            <h2>Interfaces, Gargalos USB e Alimentação Elétrica</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Formato Não Garante Recurso</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Um conector <strong>USB-C</strong> nem sempre transmite vídeo ou alta velocidade (depende da porta, cabo e placa).</li>
+                        <li><strong>Estrada Estreita:</strong> ligar um SSD externo de <code>1.000 MB/s</code> em uma porta <code>USB 2.0 (480 Mb/s &approx; 60 MB/s)</code> limita toda a transferência à velocidade da porta.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Energia e Reconhecimento</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>HD externo desconectando em hub USB:</strong> falta de alimentação elétrica adequada (não condene o HD de imediato).</li>
+                        <li><strong>Plug and Play &amp; Drivers:</strong> ser reconhecido no Windows não garante que esteja pronto para operar (ex: impressora sem driver ou fila pausada).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Prática 05 - Laboratório de Periféricos -->
+        <div class="slide">
+            <h2>Prática 05: Laboratório de Periféricos (4 Estações)</h2>
+            <p><strong>Sigam a lógica de isolar uma variável por vez (como ao testar uma lâmpada apagada):</strong></p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <ul style="font-size: 1.02rem; line-height: 1.56;">
+                        <li><strong>Estação A (<code>Windows + R &rarr; devmgmt.msc</code>):</strong> inspecionar teclados, mouses, áudio e controladores USB no Gerenciador de Dispositivos.</li>
+                        <li><strong>Estação B (Áudio):</strong> verificar em <em>Sistema &gt; Som</em> por que uma caixa funcionando pode ficar muda (saída selecionada errada).</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-3);">
+                    <ul style="font-size: 1.02rem; line-height: 1.56;">
+                        <li><strong>Estação C (Portas):</strong> testar periférico em portas USB diferentes (frontal vs. traseira).</li>
+                        <li><strong>Estação D (Teclado):</strong> testar <code>ç ? / : @</code> no Bloco de Notas e validar o layout ABNT2 antes de culpar o teclado.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Encerramento - Chamados e Próxima Aula -->
+        <div class="slide">
+            <h2>Chamados de Assistência Técnica e Próxima Aula</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Como Você Responderia Hoje?</h3>
+                    <ul style="font-size: 1rem; line-height: 1.5;">
+                        <li><strong>1.</strong> PC com 4 GB RAM, SSD, CPU 20% e RAM 95% travando ao abrir sistema.</li>
+                        <li><strong>2.</strong> Pendrive de 32 GB (20 GB livres) recusa copiar arquivo de 6 GB (<em>FAT32</em>).</li>
+                        <li><strong>3.</strong> PC com 16 GB RAM (9 GB livres em cache): cliente quer instalar "limpador de RAM".</li>
+                    </ul>
+                </div>
+                <div class="card center" style="background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2); display: flex; flex-direction: column; justify-content: center;">
+                    <h3 class="highlight-2">Na Próxima Aula (Aula 33)</h3>
+                    <p style="margin-top: 0.6rem; font-size: 1.06rem;">Avançaremos para <strong>Montagem de Computadores</strong> sob a ótica da manutenção: planejamento, erros críticos, fluxo de ar, cabeamento e pré-checagem elétrica.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 18</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) { currentSlide--; updateUI(); }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });
+
+        updateUI();
+    </script>
+</body>
+</html>
