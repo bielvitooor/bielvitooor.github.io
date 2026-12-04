@@ -127,12 +127,6 @@
             border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
         }
 
-        pre {
-            background: rgba(0, 0, 0, 0.6); border: 1px solid var(--glass-border);
-            border-radius: 10px; padding: 0.65rem 0.9rem; font-family: monospace;
-            font-size: 0.92rem; color: #34d399; overflow-x: auto; margin-top: 0.4rem;
-        }
-
         .footer {
             position: fixed; bottom: 18px; width: 100%;
             display: flex; justify-content: space-between; padding: 0 50px;
@@ -468,308 +462,299 @@
         <!-- Slide 1: Capa -->
         <div class="slide active">
             <h1 class="center" style="font-size: 3.9rem;">Memória, Armazenamento e Periféricos</h1>
-            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Aula 32: Desempenho, Compatibilidade, Integridade e Gargalos</p>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Análise de Comportamento, Limitações, Saúde de Discos e Gargalos</p>
             <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 32 / Dia 02 de 10)</p>
             <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
         </div>
 
         <!-- =========================================================
-             BLOCO 1: MEMÓRIA RAM E PAGINAÇÃO
+             BLOCO 1 (18h às 19h): MEMÓRIA RAM E DESEMPENHO
              ========================================================= -->
         <div class="slide">
-            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. MEMÓRIA RAM E PAGINAÇÃO</h1>
-            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Hierarquia, Latência, Canais, Compatibilidade e Sobrecarga)</p>
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. MEMÓRIA RAM NA PRÁTICA</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Uso Real pelos Programas, Pressão de Memória e Memória Virtual)</p>
         </div>
 
-        <!-- Slide 3: Hierarquia de Memória e Gargalos -->
+        <!-- Slide 3: Teoria - Como os programas usam a RAM -->
         <div class="slide">
-            <h2>Por Que um Bom Processador Ainda Fica Lento?</h2>
-            <p><strong>Analogia da Biblioteca:</strong> Consultar uma nota na mão (<em>Registradores</em>) ou um livro na mesa (<em>RAM</em>) é muito mais rápido do que ir buscar no arquivo morto (<em>HD/SSD</em>).</p>
-            <div class="grid-2">
-                <div class="card" style="border-color: var(--alert);">
-                    <h3 class="alert">Cenário de Desequilíbrio</h3>
-                    <ul style="font-size: 1.03rem;">
-                        <li><strong>CPU:</strong> 8 núcleos / 16 threads (forte).</li>
-                        <li><strong>Memória RAM:</strong> 4 GB (limitada).</li>
-                        <li><strong>Armazenamento:</strong> HD mecânico (lento).</li>
-                        <li>Resultado: a CPU fica ociosa esperando dados do disco e da RAM.</li>
-                    </ul>
-                </div>
-                <div class="card" style="border-color: var(--warning);">
-                    <h3 class="warning">Caso: Demora para Abrir, Mas Edita Normal</h3>
-                    <p style="font-size: 1.03rem;">O Word demora 20 segundos para abrir, mas depois de aberto funciona perfeitamente.</p>
-                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;"><strong>Investigação:</strong> o gargalo está no carregamento inicial (armazenamento ou suplementos), e não na capacidade da CPU.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Slide 4: Capacidade, Taxa de Transferência e Latência -->
-        <div class="slide">
-            <h2>Capacidade, Taxa (MT/s) e Latência CAS (CL)</h2>
+            <h2>A Mesa de Trabalho e a Capacidade do Veículo</h2>
+            <p>Ao abrir um programa, ele sai do armário (<strong>SSD/HD</strong>) para a mesa de trabalho (<strong>RAM</strong>) para que o funcionário (<strong>CPU</strong>) trabalhe rápido.</p>
             <div class="grid-2">
                 <div class="card" style="border-color: var(--accent-1);">
-                    <h3 class="highlight-1">Bancada, Caminhão e Motocicleta</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li><strong>Capacidade (GB):</strong> tamanho da bancada de trabalho simultâneo.</li>
-                        <li><strong>Taxa de Transferência (MT/s):</strong> volume transportado por segundo (caminhão). <em>DDR (Double Data Rate)</em> transfere 2x por ciclo (ex: DDR4-3200 = 3.200 MT/s a 1.600 MHz).</li>
-                        <li><strong>Latência:</strong> tempo de espera para iniciar a entrega (motocicleta).</li>
+                    <h3 class="highlight-1">Capacidade vs. Velocidade</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li>Uma mesa maior não faz o funcionário pensar mais rápido — apenas evita que ele fique guardando e buscando papéis toda hora.</li>
+                        <li><strong>Caso real:</strong> se um PC usa 4 GB de 8 GB disponíveis no Word, aumentar para 32 GB <strong>não deixa o PC mais rápido</strong>.</li>
                     </ul>
                 </div>
                 <div class="card" style="border-color: var(--accent-2);">
-                    <h3 class="highlight-2">Comparando Latência Real (CL)</h3>
-                    <table class="tabela-memoria">
-                        <thead><tr><th>Memória</th><th>CL</th><th>Tempo CAS Teórico</th></tr></thead>
-                        <tbody>
-                            <tr><td>DDR4-3200</td><td>CL16</td><td>10,00 ns</td></tr>
-                            <tr><td>DDR4-3600</td><td>CL18</td><td>10,00 ns</td></tr>
-                            <tr><td>DDR5-6000</td><td>CL30</td><td>10,00 ns</td></tr>
-                            <tr><td>DDR5-4800</td><td>CL40</td><td>16,67 ns</td></tr>
-                        </tbody>
-                    </table>
-                    <p style="font-size: 0.96rem; margin-top: 0.4rem;">Comparar apenas o número CL sem olhar a taxa MT/s gera conclusões erradas.</p>
+                    <h3 class="highlight-2">Demanda por Atividade</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Baixa:</strong> Calculadora, Bloco de Notas, textos simples.</li>
+                        <li><strong>Média/Alta:</strong> várias abas do navegador, reuniões em vídeo.</li>
+                        <li><strong>Elevada:</strong> edição de imagens/vídeos e muitos apps abertos juntos.</li>
+                    </ul>
                 </div>
             </div>
         </div>
 
-        <!-- Slide 5: Canais de Memória e Compatibilidade -->
+        <!-- Slide 4: Teoria - Pressão de Memória e Memória Virtual -->
         <div class="slide">
-            <h2>Canais de Memória e Compatibilidade Física</h2>
+            <h2>Quando a Mesa Enche: Memória Virtual</h2>
             <div class="grid-2">
-                <div class="card" style="border-color: var(--accent-3);">
-                    <h3 class="highlight-3">Caixas do Supermercado (Dual Channel)</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li><strong>1 módulo de 16 GB (Single):</strong> 1 caixa aberto (~25,6 GB/s em DDR4-3200).</li>
-                        <li><strong>2 módulos de 8 GB (Dual):</strong> 2 caixas simultâneos (~51,2 GB/s teóricos).</li>
-                        <li>Beneficia mais vídeos integrados e tarefas intensivas em memória.</li>
-                    </ul>
-                </div>
                 <div class="card" style="border-color: var(--warning);">
-                    <h3 class="warning">Critérios Antes de Comprar RAM</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li><strong>Geração:</strong> DDR3, DDR4 e DDR5 têm encaixes incompatíveis entre si.</li>
-                        <li><strong>Formato:</strong> <em>DIMM</em> (desktop) vs. <em>SO-DIMM</em> (notebook).</li>
-                        <li><strong>Mistura e Perfis:</strong> módulos diferentes nivelam por baixo ou geram instabilidade; perfis <em>XMP/EXPO</em> exigem suporte da placa.</li>
-                    </ul>
+                    <h3 class="warning">O Que Faz o Windows Quando Falta RAM?</h3>
+                    <p style="font-size: 1.04rem;">O sistema comprime dados e transfere partes menos usadas para o <strong>arquivo de paginação</strong> no SSD/HD (<em>Memória Virtual</em>).</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;">Como o disco é bem mais lento que a RAM, surgem engasgos, recarregamento de abas e demora ao alternar janelas.</p>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Por Que o Disco Vai a 100% Sem RAM?</h3>
+                    <p style="font-size: 1.04rem;">Um PC com 4 GB de RAM marcando <strong>CPU 25% | RAM 96% | Disco 100%</strong> ao abrir várias abas pode estar sobrecarregando o disco justamente por causa da memória virtual.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;"><strong>Importante:</strong> RAM ocupada com cache normal do Windows não é defeito nem desperdício.</p>
                 </div>
             </div>
         </div>
 
-        <!-- Slide 6: Memória Virtual, Paginação e Prática 01 -->
+        <!-- Slide 5: Prática 01 - Investigando a Memória pela Interface -->
         <div class="slide">
-            <h2>Memória Virtual, Paginação e Prática 01</h2>
+            <h2>Prática 01: Investigando a Memória no Windows</h2>
+            <p>Abram o <strong>Gerenciador de Tarefas</strong> (<code>Ctrl + Shift + Esc</code>) e explorem <strong>Desempenho > Memória</strong> e a aba <strong>Processos</strong>:</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-1">Experimento Antes e Depois</h3>
+                    <ol style="font-size: 1.03rem; line-height: 1.6;">
+                        <li>Anotem a <strong>Memória instalada</strong>, <strong>Em uso</strong>, <strong>Disponível</strong> e <strong>Slots usados</strong>.</li>
+                        <li>Abram o Word e 4 abas no navegador; observem quanto subiu o uso.</li>
+                        <li>Fechem os programas abertos e observem a liberação na RAM.</li>
+                    </ol>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-2">Quem Consome Mais?</h3>
+                    <p style="font-size: 1.03rem;">Na aba <strong>Processos</strong>, cliquem no cabeçalho da coluna <strong>Memória</strong> para ordenar do maior para o menor.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;">Identifiquem qual programa lidera o consumo e avaliem se faz sentido para a tarefa atual.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): DISPOSITIVOS DE ARMAZENAMENTO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. ARMAZENAMENTO E DESEMPENHO</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(HD vs. SSD, Capacidade vs. Velocidade, Espaço Livre e Leitura/Escrita)</p>
+        </div>
+
+        <!-- Slide 7: Teoria - HD vs SSD -->
+        <div class="slide">
+            <h2>Duas Bibliotecas e o Caminhão vs. Motocicleta</h2>
+            <p><strong>Capacidade não é velocidade:</strong> um HD de 2 TB (caminhão) carrega mais dados, mas um SSD de 500 GB (motocicleta) entrega o sistema e os programas muito mais rápido.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 28%;">Característica</th><th style="width: 36%;">HD (Disco Rígido)</th><th style="width: 36%;">SSD (Estado Sólido)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Funcionamento</strong></td><td>Discos giratórios e braço mecânico</td><td>Chips eletrônicos (sem partes móveis)</td></tr>
+                    <tr><td><strong>Resistência e Ruído</strong></td><td>Sensível a impactos; pode fazer ruído</td><td>Mais resistente; totalmente silencioso</td></tr>
+                    <tr><td><strong>Boot e Abertura de Apps</strong></td><td>Mais demorado (ex: 85 s no boot)</td><td>Muito mais ágil (ex: 23 s no boot)</td></tr>
+                    <tr><td><strong>Formatos Comuns</strong></td><td>3,5" (desktop) e 2,5" (notebook)</td><td>2,5" SATA (cabos) e M.2 (direto na placa)</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.04rem; color: #fff;"><strong>Atenção:</strong> o formato físico M.2 não garante compatibilidade — alguns usam padrão SATA e outros NVMe.</p>
+        </div>
+
+        <!-- Slide 8: Teoria - Espaço Cheio vs Atividade de Disco -->
+        <div class="slide">
+            <h2>Depósito Cheio vs. Entrada Congestionada (100%)</h2>
             <div class="grid-2">
                 <div class="card" style="border-color: var(--alert);">
-                    <h3 class="alert">Bancada Cheia e Almoxarifado (Thrashing)</h3>
-                    <p style="font-size: 1.03rem;">Quando a RAM lota, o Windows move dados temporários para o <strong>arquivo de paginação</strong> no SSD/HD.</p>
-                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;">Se o sistema passa mais tempo trocando páginas entre RAM e disco do que processando (<em>thrashing</em>), o PC trava mesmo com a CPU em 25%.</p>
+                    <h3 class="alert">Armazenamento Quase Cheio</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li>Um depósito 98% lotado trava novas entregas e impede manobras.</li>
+                        <li><strong>Consequências:</strong> falhas em atualizações do Windows, erro ao salvar, downloads bloqueados e limitação da memória virtual.</li>
+                    </ul>
                 </div>
-                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
-                    <h3 class="highlight-2">Prática 01: Para Onde Vai a Memória?</h3>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Disco em 100% ≠ Disco Cheio</h3>
+                    <ul style="font-size: 1.03rem;">
+                        <li><strong>Capacidade ocupada (ex: 40%):</strong> quanto espaço está guardado no armário.</li>
+                        <li><strong>Tempo de atividade (ex: 100%):</strong> quantas operações de <em>leitura</em> e <em>escrita</em> estão ocorrendo agora (como um guichê com fila na porta).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Prática 02 - Espaço Ocupado e Desafio de Liberação -->
+        <div class="slide">
+            <h2>Prática 02: Investigação e Liberação Segura de Espaço</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-1">1. Inspeção Visual no Windows</h3>
+                    <p style="font-size: 1.03rem;">Abram <code>Configurações > Sistema > Armazenamento</code> e <code>Gerenciador de Tarefas > Desempenho > Disco</code>.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem;">Observem o espaço livre, as categorias de ocupação e como o gráfico de atividade oscila ao abrir o Word ou copiar um arquivo.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">2. Desafio: Liberar 30 GB Sem Perder Dados</h3>
+                    <p style="font-size: 0.98rem;">Um disco de 240 GB tem apenas <strong>4 GB livres</strong>:<br>Sistema (45 GB) • Programas (65 GB) • Documentos da empresa (80 GB) • Vídeos antigos (25 GB) • Temporários (15 GB) • Lixeira (6 GB).</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;"><strong>Decisão:</strong> quais itens podem ser removidos ou movidos com segurança para liberar 30 GB?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): SAÚDE DO ARMAZENAMENTO E PERIFÉRICOS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. SAÚDE E PERIFÉRICOS</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(Sinais de Falha, Backup Real e Investigação de Dispositivos)</p>
+        </div>
+
+        <!-- Slide 11: Teoria - Saúde dos Discos e Backup -->
+        <div class="slide">
+            <h2>Integridade do Armazenamento e a Chave Reserva</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Sinais de Alerta em HDs e SSDs</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Arquivos que não abrem, erros de cópia, lentidão extrema persistente, disco sumindo do sistema ou <strong>ruídos mecânicos anormais em HDs</strong>.</li>
+                        <li><strong>Regra de Ouro:</strong> diante de suspeita de falha física, <strong>NUNCA formate</strong> nem rode testes pesados — priorize salvar os dados insubstituíveis.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Backup Não é Chave no Mesmo Chaveiro</h3>
+                    <p style="font-size: 1.03rem;">Guardar documentos <em>apenas</em> em um pendrive fora do PC <strong>não é backup</strong> — continua sendo uma cópia única vulnerável a perda ou defeito.</p>
+                    <p style="font-size: 1.02rem; margin-top: 0.5rem; color: #fff;">Priorize salvar primeiro o que não pode ser recriado (financeiro, fotos únicas, projetos) antes de instaladores ou sistema.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Teoria - Os 4 Elos dos Periféricos -->
+        <div class="slide">
+            <h2>Periféricos: Os 4 Elos e a Televisão Errada</h2>
+            <p><strong>Analogia da Conversa com Intérprete:</strong> Para um periférico funcionar, quatro elos precisam estar íntegros:</p>
+            <div class="card" style="border-color: var(--accent-1); margin-top: 0.7rem;">
+                <p style="font-size: 1.15rem; color: #fff; text-align: center;"><code>1. Periférico (Pessoa)</code> → <code>2. Conexão / Energia (Canal)</code> → <code>3. Driver (Intérprete)</code> → <code>4. Sistema e Aplicativo (Destino)</code></p>
+            </div>
+            <div class="grid-2" style="margin-top: 0.85rem;">
+                <div class="card">
+                    <h3 class="highlight-2">Reconhecido, Mas Sem Uso</h3>
+                    <p style="font-size: 1.03rem;">Um fone plugado pode não sair som porque o Windows está enviando o áudio para o monitor HDMI (como mandar sinal para a TV da sala achando que está na TV do quarto).</p>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Teste Cruzado de Bancada</h3>
+                    <p style="font-size: 1.03rem;">Se um teclado falha no PC 1 mas funciona perfeitamente no PC 2, o defeito não está no teclado — investigue a porta USB, drivers ou sistema do PC 1.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Prática 03 - Investigação Visual de Periféricos -->
+        <div class="slide">
+            <h2>Prática 03: Diagnóstico Visual de Periféricos</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-1">1. Inspeção pela Interface</h3>
                     <ol style="font-size: 1.02rem; line-height: 1.58;">
-                        <li>Pressionem <code>Ctrl + Shift + Esc</code> &gt; <strong>Desempenho &gt; Memória</strong>.</li>
-                        <li>Anotem: <em>Em uso</em>, <em>Disponível</em>, <em>Em cache</em>, <em>Confirmada</em>, <em>Velocidade</em> e <em>Slots usados</em>.</li>
-                        <li>Abram 3 programas, fechem 1 e observem por que a RAM usada não volta exatamente ao valor inicial.</li>
+                        <li>Pressionem <code>Windows + R</code>, digitem <code>devmgmt.msc</code> e explorem <em>Teclados</em>, <em>Mouses</em>, <em>Unidades de disco</em> e <em>Áudio</em> no <strong>Gerenciador de Dispositivos</strong>.</li>
+                        <li>Abram <code>Configurações > Sistema > Som</code> e observem quantos dispositivos de saída e entrada existem listados.</li>
+                    </ol>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">2. Qual é a Primeira Verificação?</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Caso 1:</strong> Teclado sem fio parou de responder de repente.</li>
+                        <li><strong>Caso 2:</strong> Impressora ligada não imprime o documento.</li>
+                        <li><strong>Caso 3:</strong> Fone conectado no gabinete, mas sem áudio.</li>
+                        <li><strong>Caso 4:</strong> Webcam funciona no site X, mas não abre no aplicativo Y.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): GARGALOS, ORÇAMENTO E CHAMADOS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. GARGALOS E DECISÃO TÉCNICA</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Interpretação de Cenários, Orçamento Limitado e Chamados Reais)</p>
+        </div>
+
+        <!-- Slide 15: Prática 04 - Interpretando 4 Computadores -->
+        <div class="slide">
+            <h2>Prática 04: Onde Está o Gargalo da Cozinha?</h2>
+            <p>Analisem os indicadores de 4 computadores e identifiquem qual recurso (ou fator externo) merece investigação primeiro:</p>
+            <table class="tabela-chamados">
+                <thead>
+                    <tr><th>Equipamento e Sintoma</th><th>CPU</th><th>Memória RAM</th><th>Disco (Ativ.)</th><th>Onde Investigar Primeiro?</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>PC A:</strong> Lento ao abrir vários programas</td><td>25%</td><td><strong>97%</strong></td><td>85%</td><td><em>Analisar em grupo</em></td></tr>
+                    <tr><td><strong>PC B:</strong> Demora para ligar e abrir arquivos</td><td>18%</td><td>42%</td><td><strong>100%</strong></td><td><em>Analisar em grupo</em></td></tr>
+                    <tr><td><strong>PC C:</strong> Lento ao exportar vídeo pesado</td><td><strong>98%</strong></td><td>58%</td><td>15%</td><td><em>Analisar em grupo</em></td></tr>
+                    <tr><td><strong>PC D:</strong> Sistema web de vendas demora a carregar</td><td>12%</td><td>35%</td><td>5%</td><td><em>Analisar em grupo</em></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 16: Prática 05 - Orçamento Limitado + Imprevisto -->
+        <div class="slide">
+            <h2>Prática 05: Melhorando um PC com R$ 400,00</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Cenário da Recepção</h3>
+                    <p style="font-size: 1.02rem;"><strong>Configuração:</strong> CPU 4 núcleos, <strong>4 GB RAM</strong>, <strong>HD 500 GB</strong>. Demora para ligar e trava com várias janelas abertas.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem;"><strong>Peças disponíveis:</strong> +4 GB RAM (R$ 100) • SSD 480 GB (R$ 230) • HD 1 TB (R$ 260) • Novo Processador (R$ 350) • Teclado/Mouse (R$ 90).</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Decisão e Mudança Inesperada</h3>
+                    <ol style="font-size: 1.01rem; line-height: 1.58;">
+                        <li>Quais peças vocês comprariam dentro dos <strong>R$ 400,00</strong>?</li>
+                        <li><strong>Imprevisto:</strong> Descobrimos que o HD atual tem <strong>460 GB de documentos que não podem ser apagados</strong>. Um SSD de 480 GB sozinho resolve a migração? Como adaptar a solução?</li>
                     </ol>
                 </div>
             </div>
         </div>
 
-        <!-- =========================================================
-             BLOCO 2: DISPOSITIVOS DE ARMAZENAMENTO
-             ========================================================= -->
+        <!-- Slide 17: Dinâmica Final - Chamados e Verdade/Mito/Depende -->
         <div class="slide">
-            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. DISPOSITIVOS DE ARMAZENAMENTO</h1>
-            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(HD vs. SSD, NAND, SATA, M.2, NVMe, Sequencial vs. Aleatório)</p>
+            <h2>Central de Atendimento e Pensamento Crítico</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Chamados de Assistência (1ª Verificação)</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Pendrive:</strong> Windows faz som ao plugar, mas não aparece no Explorador de Arquivos.</li>
+                        <li><strong>Reunião:</strong> Todos ouvem o palestrante, menos um funcionário. O microfone do palestrante estragou?</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Verdade, Mito ou Depende?</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><em>"Aumentar a memória RAM sempre deixa o PC mais rápido."</em></li>
+                        <li><em>"Trocar o HD por um SSD acelera cálculos matemáticos puros."</em></li>
+                        <li><em>"Disco em 100% significa que não há mais espaço livre."</em></li>
+                    </ul>
+                </div>
+            </div>
         </div>
 
-        <!-- Slide 8: HD Mecânico vs SSD (NAND) -->
+        <!-- Slide 18: Encerramento e Próxima Aula -->
         <div class="slide">
-            <h2>Por Dentro do HD Mecânico e do SSD (NAND)</h2>
-            <div class="grid-2">
-                <div class="card" style="border-color: var(--warning);">
-                    <h3 class="warning">HD: Toca-Discos Mecânico</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li>Pratos giratórios (<code>5.400</code> ou <code>7.200 RPM</code>) e braço atuador mecânico.</li>
-                        <li>Latência rotacional de 4 a 5,5 ms apenas para o prato alinhar.</li>
-                        <li><strong>Alerta físico:</strong> ruídos estranhos ou cliques exigem backup imediato antes de insistir em testes.</li>
-                    </ul>
+            <h2>Síntese da Aula e Próximo Encontro</h2>
+            <div class="grid-3">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Memória RAM</h3>
+                    <p style="font-size: 1.04rem;">Define quantas tarefas cabem na mesa ao mesmo tempo; sua falta aciona a memória virtual e pressiona o disco.</p>
                 </div>
                 <div class="card" style="border-color: var(--accent-2);">
-                    <h3 class="highlight-2">SSD: Arquivo Eletrônico (NAND Flash)</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li>Sem partes móveis; usa chips <strong>NAND</strong> (<em>SLC, MLC, TLC, QLC</em> — de 1 a 4 bits por célula), controladora e firmware.</li>
-                        <li><strong>Balcão de Recebimento:</strong> quando o <em>cache de escrita</em> rápida enche em cópias muito longas, a velocidade cai.</li>
-                    </ul>
+                    <h3 class="highlight-2">Armazenamento</h3>
+                    <p style="font-size: 1.04rem;">Capacidade ≠ velocidade; espaço ocupado ≠ atividade do disco. Preserve dados antes de qualquer intervenção.</p>
                 </div>
-            </div>
-        </div>
-
-        <!-- Slide 9: Formato vs Interface vs Protocolo -->
-        <div class="slide">
-            <h2>Formato, Interface e Protocolo: Veículo, Estrada e Regras</h2>
-            <p>Nem todo SSD <strong>M.2</strong> é <strong>NVMe</strong>. M.2 (ex: <code>2280</code> = 22&times;80 mm) define apenas o tamanho físico do módulo.</p>
-            <table class="tabela-armazenamento">
-                <thead>
-                    <tr><th>Dispositivo</th><th>Formato (Veículo)</th><th>Interface (Estrada)</th><th>Protocolo (Regras)</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td><strong>HD Convencional</strong></td><td>3,5" ou 2,5"</td><td>SATA</td><td>AHCI</td></tr>
-                    <tr><td><strong>SSD SATA</strong></td><td>2,5"</td><td>SATA</td><td>AHCI</td></tr>
-                    <tr><td><strong>SSD M.2 SATA</strong></td><td>M.2 (ex: 2280)</td><td>SATA</td><td>AHCI</td></tr>
-                    <tr><td><strong>SSD M.2 NVMe</strong></td><td>M.2 (ex: 2280)</td><td>PCI Express (PCIe)</td><td>NVMe</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Slide 10: Desempenho Sequencial vs Aleatório e Prática 02 -->
-        <div class="slide">
-            <h2>Leitura Sequencial vs. Aleatória e Prática 02</h2>
-            <div class="grid-2">
-                <div class="card" style="border-color: var(--accent-1);">
-                    <h3 class="highlight-1">Livro vs. Dicionário (MB/s vs. IOPS)</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li><strong>Sequencial (MB/s):</strong> ler 50 páginas seguidas (copiar vídeo de 10 GB: ~67s no HD, ~18s no SATA, ~3s no NVMe).</li>
-                        <li><strong>Aleatório (IOPS):</strong> buscar 50 palavras espalhadas no dicionário (ligar o Windows, abrir apps). É onde o SSD transforma o PC.</li>
-                    </ul>
-                </div>
-                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
-                    <h3 class="warning">Prática 02: O Anúncio Incompleto</h3>
-                    <p style="font-size: 0.98rem;">Temos 3 SSDs à venda: <strong>(A) 2,5" SATA</strong> | <strong>(B) M.2 SATA 2280</strong> | <strong>(C) M.2 NVMe PCIe 2280</strong>.</p>
-                    <p style="font-size: 0.98rem; margin-top: 0.45rem;">Qual indicar para: <strong>PC 1</strong> (só baia 2,5" SATA), <strong>PC 2</strong> (M.2 só SATA), <strong>PC 3</strong> (M.2 só NVMe) e <strong>PC 4</strong> (manual diz apenas "possui slot M.2")?</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- =========================================================
-             BLOCO 3: INTEGRIDADE, SMART E GARGALOS
-             ========================================================= -->
-        <div class="slide">
-            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. INTEGRIDADE E GARGALOS</h1>
-            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(TBW, Wear Leveling, SMART, TRIM e Monitoramento de Recursos)</p>
-        </div>
-
-        <!-- Slide 12: Vida Útil, TBW, SMART e TRIM -->
-        <div class="slide">
-            <h2>Vida Útil, SMART, Wear Leveling e TRIM</h2>
-            <div class="grid-2">
                 <div class="card" style="border-color: var(--accent-3);">
-                    <h3 class="highlight-3">Quilometragem e Rodízio de Frota</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li><strong>TBW (Terabytes Written):</strong> referência de resistência de escrita para garantia (ex: 300 TBW a 30 GB/dia &approx; 27 anos).</li>
-                        <li><strong>Wear Leveling:</strong> distribui gravações entre todas as células NAND para não desgastar só uma área.</li>
-                        <li><strong>TRIM:</strong> avisa o SSD quais blocos apagados estão livres para reuso.</li>
-                    </ul>
-                </div>
-                <div class="card" style="border-color: var(--alert);">
-                    <h3 class="alert">Painel de Advertências (SMART)</h3>
-                    <p style="font-size: 1.02rem;">Monitora temperatura, horas de uso, setores realocados/pendentes e desgaste.</p>
-                    <pre>Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus, Size</pre>
-                    <p style="font-size: 0.96rem; margin-top: 0.45rem;"><em>Atenção:</em> SMART saudável não garante ausência de falha futura, e HD com setores ruins exige backup imediato.</p>
+                    <h3 class="highlight-3">Periféricos</h3>
+                    <p style="font-size: 1.04rem;">Dependem de conexão, driver e seleção correta no sistema antes de condenar a peça física.</p>
                 </div>
             </div>
-        </div>
-
-        <!-- Slide 13: Monitoramento Real (Disco 100% e resmon) -->
-        <div class="slide">
-            <h2>Disco em 100% &ne; Disco Cheio e Monitor de Recursos</h2>
-            <div class="grid-2">
-                <div class="card" style="border-color: var(--accent-1);">
-                    <h3 class="highlight-1">Estacionamento e Portão Congestionado</h3>
-                    <p style="font-size: 1.03rem;">Um disco com 70% de espaço livre pode marcar <strong>100% de tempo de atividade</strong> se muitos processos estiverem lendo/gravando ao mesmo tempo (portão travado).</p>
-                    <p style="font-size: 1.02rem; margin-top: 0.45rem; color: #fff;">Observe sempre o <strong>Tempo de Resposta (ms)</strong> em <em>Desempenho &gt; Disco</em>.</p>
-                </div>
-                <div class="card" style="border-color: var(--accent-2);">
-                    <h3 class="highlight-2">Monitor de Recursos (<code>Windows + R &rarr; resmon</code>)</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li>Mostra em detalhes quais processos lêem/escrevem arquivos no disco.</li>
-                        <li>Exibe <strong>Falhas graves de página</strong> na aba Memória (dados buscados no disco por falta de espaço na RAM).</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Slide 14: Prática 03 e 04 - Análise de Gargalos -->
-        <div class="slide">
-            <h2>Prática 03 &amp; 04: Qual Recurso Merece Investigação?</h2>
-            <p>Analisem os indicadores de 4 computadores lentos (o % de Disco refere-se ao <em>tempo de atividade</em>) e defendam hipóteses técnicas:</p>
-            <table class="tabela-chamados">
-                <thead>
-                    <tr><th>Equipamento</th><th>CPU</th><th>RAM</th><th>Disco</th><th>Sintoma Relatado</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td><strong>Computador A</strong></td><td>22%</td><td><strong>97%</strong></td><td><strong>100%</strong></td><td>Lentidão severa com muitas abas e planilhas abertas</td></tr>
-                    <tr><td><strong>Computador B</strong></td><td><strong>100%</strong></td><td>45%</td><td>12%</td><td>Lentidão geral (e se estiver renderizando um vídeo?)</td></tr>
-                    <tr><td><strong>Computador C</strong></td><td>15%</td><td>42%</td><td><strong>100%</strong></td><td>Demora para abrir apps (e se estiver atualizando o Windows?)</td></tr>
-                    <tr><td><strong>Computador D</strong></td><td>18%</td><td>51%</td><td>6%</td><td>Apenas um sistema web está lento; programas locais normais</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- =========================================================
-             BLOCO 4: PERIFÉRICOS E INVESTIGAÇÃO
-             ========================================================= -->
-        <div class="slide">
-            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. PERIFÉRICOS E DIAGNÓSTICO</h1>
-            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Interfaces USB, Gargalos de Conexão, Energia e Investigação Lógica)</p>
-        </div>
-
-        <!-- Slide 16: Comunicação, Interfaces USB e Alimentação -->
-        <div class="slide">
-            <h2>Interfaces, Gargalos USB e Alimentação Elétrica</h2>
-            <div class="grid-2">
-                <div class="card" style="border-color: var(--accent-1);">
-                    <h3 class="highlight-1">Formato Não Garante Recurso</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li>Um conector <strong>USB-C</strong> nem sempre transmite vídeo ou alta velocidade (depende da porta, cabo e placa).</li>
-                        <li><strong>Estrada Estreita:</strong> ligar um SSD externo de <code>1.000 MB/s</code> em uma porta <code>USB 2.0 (480 Mb/s &approx; 60 MB/s)</code> limita toda a transferência à velocidade da porta.</li>
-                    </ul>
-                </div>
-                <div class="card" style="border-color: var(--alert);">
-                    <h3 class="alert">Energia e Reconhecimento</h3>
-                    <ul style="font-size: 1.02rem;">
-                        <li><strong>HD externo desconectando em hub USB:</strong> falta de alimentação elétrica adequada (não condene o HD de imediato).</li>
-                        <li><strong>Plug and Play &amp; Drivers:</strong> ser reconhecido no Windows não garante que esteja pronto para operar (ex: impressora sem driver ou fila pausada).</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Slide 17: Prática 05 - Laboratório de Periféricos -->
-        <div class="slide">
-            <h2>Prática 05: Laboratório de Periféricos (4 Estações)</h2>
-            <p><strong>Sigam a lógica de isolar uma variável por vez (como ao testar uma lâmpada apagada):</strong></p>
-            <div class="grid-2">
-                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
-                    <ul style="font-size: 1.02rem; line-height: 1.56;">
-                        <li><strong>Estação A (<code>Windows + R &rarr; devmgmt.msc</code>):</strong> inspecionar teclados, mouses, áudio e controladores USB no Gerenciador de Dispositivos.</li>
-                        <li><strong>Estação B (Áudio):</strong> verificar em <em>Sistema &gt; Som</em> por que uma caixa funcionando pode ficar muda (saída selecionada errada).</li>
-                    </ul>
-                </div>
-                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-3);">
-                    <ul style="font-size: 1.02rem; line-height: 1.56;">
-                        <li><strong>Estação C (Portas):</strong> testar periférico em portas USB diferentes (frontal vs. traseira).</li>
-                        <li><strong>Estação D (Teclado):</strong> testar <code>ç ? / : @</code> no Bloco de Notas e validar o layout ABNT2 antes de culpar o teclado.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Slide 18: Encerramento - Chamados e Próxima Aula -->
-        <div class="slide">
-            <h2>Chamados de Assistência Técnica e Próxima Aula</h2>
-            <div class="grid-2">
-                <div class="card" style="border-color: var(--warning);">
-                    <h3 class="warning">Como Você Responderia Hoje?</h3>
-                    <ul style="font-size: 1rem; line-height: 1.5;">
-                        <li><strong>1.</strong> PC com 4 GB RAM, SSD, CPU 20% e RAM 95% travando ao abrir sistema.</li>
-                        <li><strong>2.</strong> Pendrive de 32 GB (20 GB livres) recusa copiar arquivo de 6 GB (<em>FAT32</em>).</li>
-                        <li><strong>3.</strong> PC com 16 GB RAM (9 GB livres em cache): cliente quer instalar "limpador de RAM".</li>
-                    </ul>
-                </div>
-                <div class="card center" style="background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2); display: flex; flex-direction: column; justify-content: center;">
-                    <h3 class="highlight-2">Na Próxima Aula (Aula 33)</h3>
-                    <p style="margin-top: 0.6rem; font-size: 1.06rem;">Avançaremos para <strong>Montagem de Computadores</strong> sob a ótica da manutenção: planejamento, erros críticos, fluxo de ar, cabeamento e pré-checagem elétrica.</p>
-                </div>
+            <div class="card center" style="margin-top: 1.2rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <h3 class="highlight-2">Na Próxima Aula (Aula 33)</h3>
+                <p style="margin-top: 0.45rem;">Avançaremos para <strong>Montagem de Computadores</strong> com foco técnico: planejamento de configurações, erros comuns de montagem e verificações críticas antes de energizar.</p>
             </div>
         </div>
 
@@ -791,19 +776,13 @@
                 slide.classList.remove('active');
                 if(i === currentSlide) slide.classList.add('active');
             });
-
             const progress = ((currentSlide) / (slides.length - 1)) * 100;
             progressBar.style.width = progress + '%';
             slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
         }
 
-        function nextSlide() {
-            if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); }
-        }
-
-        function prevSlide() {
-            if (currentSlide > 0) { currentSlide--; updateUI(); }
-        }
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
@@ -848,9 +827,7 @@
 
             // o clique sintético do navegador chega depois do toque; ignora ele
             setTimeout(() => { isTouch = false; }, 500);
-        }, { passive: true });
-
-        updateUI();
+        }, { passive: true });        updateUI();
     </script>
 </body>
 </html>

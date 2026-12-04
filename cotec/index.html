@@ -272,6 +272,7 @@ main{position:relative;z-index:1;padding:22px 0 80px;min-height:46vh}
 .modulo-meta strong{display:block;font-family:var(--font-display);font-size:1.25rem;color:var(--mod-cor)}
 .modulo-meta span{display:block;margin-top:2px;font-family:var(--font-mono);font-size:.6rem;color:var(--fg-dim);text-transform:uppercase;letter-spacing:.06em}
 .modulo-status{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-family:var(--font-mono);font-size:.58rem;color:var(--mod-cor);text-transform:uppercase;letter-spacing:.06em}
+.modulo-contagem{display:block;margin-top:3px;font-family:var(--font-mono);font-size:.56rem;color:var(--fg-dim);text-transform:uppercase;letter-spacing:.05em}
 .modulo-progresso{height:3px;margin-top:9px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
 .modulo-progresso span{display:block;height:100%;border-radius:inherit;background:var(--mod-cor)}
 .modulo[data-mod="1"],.modulo-card[data-mod="1"]{--mod-cor:#CFFF5E;--mod-dim:rgba(207,255,94,.09)}
@@ -884,15 +885,18 @@ const progressoModulo = (qtd, m) => Math.min(100, Math.round((qtd / (m.fim - m.i
    COMPONENTES
    ============================================================ */
 function cartaoModulo(m, qtd) {
+  const total = m.fim - m.inicio + 1;
+  const pendentes = total - qtd;
   const pct = progressoModulo(qtd, m);
-  const emAndamento = m.n === MODULOS.length && qtd < (m.fim - m.inicio + 1);
+  const emAndamento = m.n === MODULOS.length && qtd < total;
   return `<button type="button" class="modulo-card" data-mod="${m.n}" data-ir-modulo="${m.n}" title="Ir para ${esc(m.nome)}">
     <span class="modulo-card-top">
       <span class="modulo-card-num">MÓDULO ${String(m.n).padStart(2, '0')}</span>
       <i class="${m.icone}" aria-hidden="true"></i>
     </span>
     <strong>${esc(m.nome)}</strong>
-    <span class="modulo-card-meta">Aulas ${m.inicio}–${m.fim} · ${qtd} publicada${qtd === 1 ? '' : 's'}</span>
+    <span class="modulo-card-meta">Aulas ${m.inicio}–${m.fim} · ${total} aulas</span>
+    ${pendentes > 0 ? `<span class="modulo-contagem">${pendentes} em preparação</span>` : ''}
     ${emAndamento ? '<span class="modulo-status">em andamento</span>' : ''}
     <span class="modulo-card-barra" aria-hidden="true"><span style="width:${pct}%"></span></span>
   </button>`;
@@ -906,8 +910,11 @@ function visaoModulos(lista) {
 
 function secaoModulo(m, pastas) {
   const qtd = pastas.length;
+  const total = m.fim - m.inicio + 1;
+  const pendentes = total - qtd;
   const pct = progressoModulo(qtd, m);
-  const emAndamento = m.n === MODULOS.length && qtd < (m.fim - m.inicio + 1);
+  const emAndamento = m.n === MODULOS.length && qtd < total;
+  const preparacao = pendentes > 0 ? `<div class="modulo-contagem">${pendentes} em preparação</div>` : '';
   return `<section class="modulo" data-mod="${m.n}" id="modulo-${m.n}" aria-labelledby="modulo-${m.n}-titulo">
     <div class="modulo-cabecalho">
       <div class="modulo-icone"><i class="${m.icone}" aria-hidden="true"></i></div>
@@ -917,8 +924,9 @@ function secaoModulo(m, pastas) {
         <div class="modulo-progresso" aria-hidden="true"><span style="width:${pct}%"></span></div>
       </div>
       <div class="modulo-meta">
-        <strong>${qtd}</strong>
-        <span>${qtd === 1 ? 'aula' : 'aulas'}</span>
+        <strong>${total}</strong>
+        <span>${total === 1 ? 'aula' : 'aulas'}</span>
+        ${preparacao}
         ${emAndamento ? '<div class="modulo-status">em andamento</div>' : ''}
       </div>
     </div>

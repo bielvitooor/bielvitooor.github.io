@@ -1,6 +1,6 @@
 {
   "titulo": "Aula 32 — Manutenção e Segurança: Memória, Armazenamento e Periféricos",
-  "descricao": "Memória RAM, latência CAS, canais e compatibilidade; memória virtual e paginação; HD, SSD, interfaces e protocolos; leitura sequencial e aleatória; SMART, wear leveling, TRIM e monitoramento de gargalos; periféricos, USB e diagnóstico de chamados.",
+  "descricao": "Memória RAM na prática e memória virtual; HD, SSD, espaço livre e atividade de disco; integridade, SMART, backup e periféricos; diagnóstico de gargalos e decisão técnica com orçamento limitado.",
   "arquivos": {
     "index.html": {
       "titulo": "Slide da aula 32"
