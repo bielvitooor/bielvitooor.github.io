@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "gerado_em": "2026-12-03T21:20:05+00:00",
+  "gerado_em": "2026-12-04T21:34:14+00:00",
   "raiz": "cotec",
-  "commit": "5f325e9",
-  "total_arquivos": 61,
-  "total_pastas": 31,
+  "commit": "ff22131",
+  "total_arquivos": 63,
+  "total_pastas": 32,
   "pastas": [
     {
       "caminho": "aula-1",
@@ -357,6 +357,20 @@
       "atualizado_em": "2026-12-03T18:19:52-03:00"
     },
     {
+      "caminho": "aula-32",
+      "nome": "aula-32",
+      "pai": "",
+      "titulo": "Aula 32 — Manutenção e Segurança: Memória, Armazenamento e Periféricos",
+      "descricao": "Memória RAM, latência CAS, canais e compatibilidade; memória virtual e paginação; HD, SSD, interfaces e protocolos; leitura sequencial e aleatória; SMART, wear leveling, TRIM e monitoramento de gargalos; periféricos, USB e diagnóstico de chamados.",
+      "data": null,
+      "ordem": null,
+      "destaque": false,
+      "qtd_arquivos": 2,
+      "bytes": 360559,
+      "publicado_em": "2026-12-04T18:34:03-03:00",
+      "atualizado_em": "2026-12-04T18:34:03-03:00"
+    },
+    {
       "caminho": "aula-5",
       "nome": "aula-5",
       "pai": "",
@@ -442,6 +456,30 @@
     }
   ],
   "arquivos": [
+    {
+      "caminho": "aula-32/resumo-aula-32.pdf",
+      "nome": "resumo-aula-32.pdf",
+      "pasta": "aula-32",
+      "ext": "pdf",
+      "bytes": 318974,
+      "publicado_em": "2026-12-04T18:34:03-03:00",
+      "atualizado_em": "2026-12-04T18:34:03-03:00",
+      "versionado": true,
+      "titulo": "Resumo da aula 32",
+      "descricao": null
+    },
+    {
+      "caminho": "aula-32/index.html",
+      "nome": "index.html",
+      "pasta": "aula-32",
+      "ext": "html",
+      "bytes": 41585,
+      "publicado_em": "2026-12-04T18:34:03-03:00",
+      "atualizado_em": "2026-12-04T18:34:03-03:00",
+      "versionado": true,
+      "titulo": "Slide da aula 32",
+      "descricao": null
+    },
     {
       "caminho": "aula-31/resumo-aula-31.pdf",
       "nome": "resumo-aula-31.pdf",
