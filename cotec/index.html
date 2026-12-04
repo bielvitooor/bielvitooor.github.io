@@ -237,6 +237,49 @@ main{position:relative;z-index:1;padding:22px 0 80px;min-height:46vh}
 .secao-titulo:first-child{margin-top:4px}
 .secao-titulo span{font-family:var(--font-mono);font-size:.72rem;color:var(--fg-dim);font-weight:400}
 
+/* --- modulos --- */
+.modulos-visao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 4px;position:relative;z-index:2}
+.modulo-card{
+  --mod-cor:#CFFF5E;--mod-dim:rgba(207,255,94,.09);
+  position:relative;display:flex;flex-direction:column;text-align:left;padding:14px 14px 13px;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);
+  font:inherit;color:inherit;cursor:pointer;overflow:hidden;
+  transition:transform .24s var(--ease),border-color .24s var(--ease),background .24s var(--ease);
+}
+.modulo-card::before{content:'';position:absolute;inset:0 0 auto;height:2px;background:var(--mod-cor);opacity:.75}
+.modulo-card:hover{transform:translateY(-2px);border-color:var(--mod-cor);background:var(--bg-elev-2)}
+.modulo-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.modulo-card-num{font-family:var(--font-mono);font-size:.64rem;letter-spacing:.1em;color:var(--mod-cor)}
+.modulo-card-top i{font-size:1.05rem;color:var(--mod-cor)}
+.modulo-card strong{font-family:var(--font-display);font-size:.9rem;line-height:1.25;letter-spacing:-.01em;min-height:2.5em}
+.modulo-card-meta{margin-top:7px;font-family:var(--font-mono);font-size:.64rem;color:var(--fg-dim)}
+.modulo-card-barra{display:block;height:3px;margin-top:10px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.modulo-card-barra span{display:block;height:100%;border-radius:inherit;background:var(--mod-cor)}
+.modulo{--mod-cor:#CFFF5E;--mod-dim:rgba(207,255,94,.08);margin-top:28px;position:relative;z-index:1;scroll-margin-top:86px}
+.modulo-cabecalho{
+  display:flex;align-items:center;gap:13px;padding:13px 16px;margin-bottom:14px;
+  border:1px solid var(--line);border-left:3px solid var(--mod-cor);border-radius:var(--radius-sm);
+  background:linear-gradient(90deg,var(--mod-dim),transparent 62%);
+}
+.modulo-icone{
+  flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:11px;
+  background:var(--mod-dim);border:1px solid rgba(255,255,255,.08);color:var(--mod-cor);font-size:1.2rem;
+}
+.modulo-ident{flex:1;min-width:0}
+.modulo-eyebrow{font-family:var(--font-mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mod-cor);margin-bottom:2px}
+.modulo-ident h2{font-family:var(--font-display);font-size:1.08rem;font-weight:700;line-height:1.2;letter-spacing:-.015em}
+.modulo-meta{flex:none;text-align:right;line-height:1}
+.modulo-meta strong{display:block;font-family:var(--font-display);font-size:1.25rem;color:var(--mod-cor)}
+.modulo-meta span{display:block;margin-top:2px;font-family:var(--font-mono);font-size:.6rem;color:var(--fg-dim);text-transform:uppercase;letter-spacing:.06em}
+.modulo-status{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-family:var(--font-mono);font-size:.58rem;color:var(--mod-cor);text-transform:uppercase;letter-spacing:.06em}
+.modulo-progresso{height:3px;margin-top:9px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.modulo-progresso span{display:block;height:100%;border-radius:inherit;background:var(--mod-cor)}
+.modulo[data-mod="1"],.modulo-card[data-mod="1"]{--mod-cor:#CFFF5E;--mod-dim:rgba(207,255,94,.09)}
+.modulo[data-mod="2"],.modulo-card[data-mod="2"]{--mod-cor:#38BDF8;--mod-dim:rgba(56,189,248,.09)}
+.modulo[data-mod="3"],.modulo-card[data-mod="3"]{--mod-cor:#A78BFA;--mod-dim:rgba(167,139,250,.10)}
+.modulo[data-mod="4"],.modulo-card[data-mod="4"]{--mod-cor:#FBBF24;--mod-dim:rgba(251,191,36,.09)}
+.modulo-vazio{padding:24px;border:1px dashed var(--line-strong);border-radius:var(--radius-sm);color:var(--fg-dim);font-size:.88rem;text-align:center}
+
 /* --- cartao de pasta --- */
 .grid-pastas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .pasta{
@@ -404,6 +447,11 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;position:relative;z-
   .seg button{padding:8px 11px;font-size:.8rem;gap:6px}
   .ordem{padding:10px 32px 10px 12px;font-size:.8rem;background-position:right 11px center}
   .grid-pastas,.esqueleto{grid-template-columns:1fr}
+  .modulos-visao{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modulo-cabecalho{gap:10px;padding:12px 13px}
+  .modulo-icone{width:38px;height:38px;font-size:1.1rem}
+  .modulo-ident h2{font-size:1rem}
+  .modulo-meta strong{font-size:1.1rem}
   .destaque-extra{padding-top:2px}
   .destaque-card{flex-wrap:wrap;gap:14px;padding:18px}
   .destaque-icone{width:46px;height:46px;border-radius:13px;font-size:1.35rem}
@@ -415,6 +463,9 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;position:relative;z-
   .arq-acoes .rotulo{display:none}
   .arq-acoes .btn{width:36px;height:36px;padding:0;border-radius:50%}
   .dia{padding-left:22px}
+}
+@media (max-width:360px){
+  .modulos-visao{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
@@ -448,7 +499,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;position:relative;z-
   <div class="shell">
     <span class="eyebrow"><i class="ri-folder-open-line"></i> Material das aulas</span>
     <h1>Arquivos do <em>COTEC</em></h1>
-    <p>Tudo que eu uso em aula fica aqui, organizado por data. Slide abre direto no navegador; documento baixa com um clique.</p>
+    <p>Tudo que eu uso em aula fica aqui, organizado por módulo e por data. Slide abre direto no navegador; documento baixa com um clique.</p>
     <div class="stats" id="stats"></div>
   </div>
 </section>
@@ -594,6 +645,13 @@ const GRUPOS = [
   {id:'codigo', rotulo:'Código', i:'ri-code-s-slash-line'},
   {id:'pacote', rotulo:'Pacotes', i:'ri-folder-zip-line'},
   {id:'outro', rotulo:'Outros', i:'ri-file-3-line'},
+];
+
+const MODULOS = [
+  {id:'fundamentos', n:1, nome:'Fundamentos da Operação em Computador', curto:'Fundamentos', inicio:1, fim:10, icone:'ri-computer-line'},
+  {id:'hardware', n:2, nome:'Noções de Hardware', curto:'Hardware', inicio:11, fim:20, icone:'ri-cpu-line'},
+  {id:'software', n:3, nome:'Noções de Software', curto:'Software', inicio:21, fim:30, icone:'ri-apps-2-line'},
+  {id:'manutencao', n:4, nome:'Manutenção e Segurança', curto:'Manutenção', inicio:31, fim:40, icone:'ri-tools-line'},
 ];
 
 /* ============================================================
@@ -811,9 +869,65 @@ const filhasDe = (caminho) => E.pastas.filter((p) => (p.pai ?? p.caminho.split('
 const soltosEm = (caminho) => E.arquivos.filter((a) => a.pasta === caminho);
 const pastaPor = (caminho) => E.pastas.find((p) => p.caminho === caminho);
 
+const numeroDaPasta = (p) => {
+  const n = parseInt(selo(p.nome) || '', 10);
+  return Number.isFinite(n) ? n : null;
+};
+const moduloDe = (p) => {
+  const n = numeroDaPasta(p);
+  return n == null ? null : MODULOS.find((m) => n >= m.inicio && n <= m.fim) || null;
+};
+const aulasDoModulo = (lista, m) => lista.filter((p) => moduloDe(p)?.id === m.id);
+const progressoModulo = (qtd, m) => Math.min(100, Math.round((qtd / (m.fim - m.inicio + 1)) * 100));
+
 /* ============================================================
    COMPONENTES
    ============================================================ */
+function cartaoModulo(m, qtd) {
+  const pct = progressoModulo(qtd, m);
+  const emAndamento = m.n === MODULOS.length && qtd < (m.fim - m.inicio + 1);
+  return `<button type="button" class="modulo-card" data-mod="${m.n}" data-ir-modulo="${m.n}" title="Ir para ${esc(m.nome)}">
+    <span class="modulo-card-top">
+      <span class="modulo-card-num">MÓDULO ${String(m.n).padStart(2, '0')}</span>
+      <i class="${m.icone}" aria-hidden="true"></i>
+    </span>
+    <strong>${esc(m.nome)}</strong>
+    <span class="modulo-card-meta">Aulas ${m.inicio}–${m.fim} · ${qtd} publicada${qtd === 1 ? '' : 's'}</span>
+    ${emAndamento ? '<span class="modulo-status">em andamento</span>' : ''}
+    <span class="modulo-card-barra" aria-hidden="true"><span style="width:${pct}%"></span></span>
+  </button>`;
+}
+
+function visaoModulos(lista) {
+  return `<div class="modulos-visao" role="group" aria-label="Módulos do curso">
+    ${MODULOS.map((m) => cartaoModulo(m, aulasDoModulo(lista, m).length)).join('')}
+  </div>`;
+}
+
+function secaoModulo(m, pastas) {
+  const qtd = pastas.length;
+  const pct = progressoModulo(qtd, m);
+  const emAndamento = m.n === MODULOS.length && qtd < (m.fim - m.inicio + 1);
+  return `<section class="modulo" data-mod="${m.n}" id="modulo-${m.n}" aria-labelledby="modulo-${m.n}-titulo">
+    <div class="modulo-cabecalho">
+      <div class="modulo-icone"><i class="${m.icone}" aria-hidden="true"></i></div>
+      <div class="modulo-ident">
+        <div class="modulo-eyebrow">Módulo ${String(m.n).padStart(2, '0')} · Aulas ${m.inicio}–${m.fim}</div>
+        <h2 id="modulo-${m.n}-titulo">${esc(m.nome)}</h2>
+        <div class="modulo-progresso" aria-hidden="true"><span style="width:${pct}%"></span></div>
+      </div>
+      <div class="modulo-meta">
+        <strong>${qtd}</strong>
+        <span>${qtd === 1 ? 'aula' : 'aulas'}</span>
+        ${emAndamento ? '<div class="modulo-status">em andamento</div>' : ''}
+      </div>
+    </div>
+    ${qtd
+      ? `<div class="grid-pastas">${pastas.map(cartaoPasta).join('')}</div>`
+      : '<div class="modulo-vazio">Nenhuma aula publicada neste módulo ainda.</div>'}
+  </section>`;
+}
+
 function cartaoPasta(p) {
   const dentro = E.arquivos.filter((a) => a.pasta === p.caminho || a.pasta.startsWith(p.caminho + '/'));
   const slide = dentro.find((a) => tipoDe(a).g === 'slide');
@@ -943,10 +1057,12 @@ function renderTudo() {
 function renderStats() {
   if (E.carregando) return;
   const aulas = E.pastas.filter((p) => !(p.pai ?? p.caminho.split('/').slice(0, -1).join('/')) && p.caminho !== 'simulador-3d').length;
+  const modulos = MODULOS.filter((m) => E.pastas.some((p) => moduloDe(p)?.id === m.id)).length;
   const slides = E.arquivos.filter((a) => tipoDe(a).g === 'slide').length;
   const ultima = E.arquivos.map((a) => a.publicado_em).filter(Boolean).sort().pop();
   const partes = [
     `<span class="stat"><i class="ri-folder-3-line"></i><b>${aulas}</b> ${aulas === 1 ? 'pasta' : 'pastas'}</span>`,
+    modulos ? `<span class="stat"><i class="ri-stack-line"></i><b>${modulos}</b> módulos</span>` : '',
     `<span class="stat"><i class="ri-file-list-3-line"></i><b>${E.arquivos.length}</b> ${E.arquivos.length === 1 ? 'arquivo' : 'arquivos'}</span>`,
   ];
   if (slides) partes.push(`<span class="stat"><i class="ri-slideshow-3-line"></i><b>${slides}</b> ${slides === 1 ? 'slide' : 'slides'}</span>`);
@@ -1004,7 +1120,7 @@ function renderConteudo() {
   if (!E.arquivos.length) {
     el.innerHTML = html + (E.meta.fonte === 'nada'
       ? vazio('Não consegui carregar a lista', 'O índice dos arquivos não foi encontrado e o GitHub não respondeu. Atualize a página em alguns instantes.')
-      : vazio('Nenhum arquivo por aqui ainda', 'Assim que a primeira aula subir, ela aparece aqui organizada por data.', COMO_SUBIR));
+      : vazio('Nenhum arquivo por aqui ainda', 'Assim que a primeira aula subir, ela aparece aqui organizada por módulo e por data.', COMO_SUBIR));
     return;
   }
 
@@ -1057,8 +1173,22 @@ function renderConteudo() {
       if (E.ordem === 'data-asc') return (a.publicado_em || a.atualizado_em || '').localeCompare(b.publicado_em || b.atualizado_em || '');
       return (b.atualizado_em || b.publicado_em || '').localeCompare(a.atualizado_em || a.publicado_em || '') || b.nome.localeCompare(a.nome, 'pt-BR', {numeric:true});
     });
-    html += `<h2 class="secao-titulo">${E.rota ? 'Subpastas' : 'Aulas e materiais'} <span>${ordenadas.length}</span></h2>`;
-    html += `<div class="grid-pastas">${ordenadas.map(cartaoPasta).join('')}</div>`;
+    if (!E.rota) {
+      const ordemModulos = (E.ordem === 'data-asc' || E.ordem === 'nome-asc') ? MODULOS : [...MODULOS].reverse();
+      const modulos = ordemModulos.map((m) => ({m, pastas: aulasDoModulo(ordenadas, m)}));
+      const fora = ordenadas.filter((p) => !moduloDe(p));
+      html += `<h2 class="secao-titulo">Módulos do curso <span>${MODULOS.length}</span></h2>`;
+      html += visaoModulos(ordenadas);
+      html += `<h2 class="secao-titulo">Aulas por módulo <span>${ordenadas.length}</span></h2>`;
+      html += modulos.map(({m, pastas}) => secaoModulo(m, pastas)).join('');
+      if (fora.length) {
+        html += `<h2 class="secao-titulo">Outros materiais <span>${fora.length}</span></h2>`;
+        html += `<div class="grid-pastas">${fora.map(cartaoPasta).join('')}</div>`;
+      }
+    } else {
+      html += `<h2 class="secao-titulo">Subpastas <span>${ordenadas.length}</span></h2>`;
+      html += `<div class="grid-pastas">${ordenadas.map(cartaoPasta).join('')}</div>`;
+    }
   }
 
   if (soltos.length) {
@@ -1115,6 +1245,12 @@ $('#busca-limpar').addEventListener('click', () => {
 $('#ordem').addEventListener('change', (ev) => { E.ordem = ev.target.value; renderTudo(); });
 
 document.addEventListener('click', (ev) => {
+  const irModulo = ev.target.closest('[data-ir-modulo]');
+  if (irModulo) {
+    const secao = document.getElementById('modulo-' + irModulo.dataset.irModulo);
+    if (secao) secao.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
   const chip = ev.target.closest('.chip');
   if (chip) { E.filtro = chip.dataset.filtro; renderTudo(); return; }
   const copiar = ev.target.closest('.copiar');
