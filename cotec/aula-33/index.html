@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 33 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.4rem 4rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.7rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.1rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.85rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.45rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.22rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+        p, li { font-size: 1.12rem; line-height: 1.44; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.4rem; padding-left: 1.75rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.4rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.3rem; top: 0.5rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 0.65rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.1rem; margin-top: 0.65rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.05rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.98rem; color: #fff; }
+        th, td { padding: 0.4rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.1rem 0.4rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+        @media (max-width: 340px) {
+            html { font-size: 8.5px; }
+            .slide { padding: 1.3rem 1rem; }
+            .card { padding: 1rem; }
+            .grid-2, .grid-3 { gap: 0.8rem; }
+            h2 { margin-bottom: 0.9rem; }
+            ul, ol { margin-top: 0.7rem; }
+            li { margin-bottom: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Montagem e Conexão Técnica</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Planejamento, Compatibilidade, Sequência Lógica e Inspeção de Erros</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 33 / Dia 03 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1 (18h às 19h): PLANEJAMENTO, COMPATIBILIDADE E SEGURANÇA
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. PLANEJAMENTO E SEGURANÇA</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Etapas Profissionais, Compatibilidade, Bancada e Eletricidade Estática)</p>
+        </div>
+
+        <!-- Slide 3: Montar não é só encaixar peças -->
+        <div class="slide">
+            <h2>Montar Não é Apenas Encaixar Peças</h2>
+            <p><strong>Analogia da Construção da Casa:</strong> Comprar tijolos, portas e janelas antes do projeto gera retrabalho, portas que não cabem e instalações elétricas refeitas.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">As 7 Etapas Profissionais</h3>
+                    <ol style="font-size: 1.02rem; line-height: 1.55;">
+                        <li><strong>Necessidade:</strong> definir o uso real do PC.</li>
+                        <li><strong>Seleção:</strong> escolher peças equilibradas.</li>
+                        <li><strong>Compatibilidade:</strong> validar encaixes e manuais.</li>
+                        <li><strong>Preparação:</strong> organizar bancada, ferramentas e ESD.</li>
+                        <li><strong>Montagem:</strong> seguir ordem lógica sem força.</li>
+                        <li><strong>Conferência:</strong> inspecionar antes de energizar.</li>
+                        <li><strong>Validação:</strong> testar o funcionamento completo.</li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">O Que Acontece Sem Planejamento?</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Processadores que não combinam com a placa-mãe;</li>
+                        <li>Módulos de memória de geração errada;</li>
+                        <li>Fonte sem conector adequado para a placa de vídeo;</li>
+                        <li>Cooler alto demais que impede fechar o gabinete;</li>
+                        <li>Falta de parafusos e espaçadores na hora de montar.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Checklist de Compatibilidade -->
+        <div class="slide">
+            <h2>Móveis Planejados: O Que Conferir Antes da Compra?</h2>
+            <p>Um sofá excelente não serve se não passar pela porta da sala. Confira o conjunto antes de adquirir as peças:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 24%;">Componente</th><th style="width: 76%;">Verificação Obrigatória de Compatibilidade</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Processador</strong></td><td>Socket compatível, suporte na lista oficial da placa e versão mínima de BIOS/UEFI.</td></tr>
+                    <tr><td><strong>Memória RAM</strong></td><td>Geração correta (DDR4 vs. DDR5), capacidade máxima suportada e velocidade.</td></tr>
+                    <tr><td><strong>Placa-Mãe</strong></td><td>Formato físico (ATX, Micro-ATX, Mini-ITX) compatível com os furos do gabinete.</td></tr>
+                    <tr><td><strong>Fonte</strong></td><td>Potência dimensionada para o sistema e presença dos cabos necessários (EPS, PCIe).</td></tr>
+                    <tr><td><strong>Cooler e GPU</strong></td><td>Suporte ao socket do processador, altura máxima do cooler e comprimento da placa de vídeo.</td></tr>
+                    <tr><td><strong>Armazenamento</strong></td><td>Existência de portas SATA disponíveis ou encaixe M.2 compatível (SATA vs. NVMe).</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 5: Prática 01 - A Compra que Deu Errado -->
+        <div class="slide">
+            <h2>Prática 01: A Compra que Deu Errado</h2>
+            <p>Em duplas, analisem cada erro de aquisição abaixo e identifiquem <strong>qual verificação prévia teria evitado o prejuízo</strong>:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 14%;">Caso</th><th style="width: 50%;">Problema Encontrado na Bancada</th><th style="width: 36%;">Como Evitar no Planejamento?</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Caso A</strong></td><td>Placa-mãe suporta DDR4, mas compraram memórias DDR5.</td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><strong>Caso B</strong></td><td>Gabinete suporta até Micro-ATX, mas compraram placa ATX.</td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><strong>Caso C</strong></td><td>Fonte não possui o conector de energia exigido pela placa de vídeo.</td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><strong>Caso D</strong></td><td>Processador encaixa no socket, mas exige BIOS mais recente.</td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><strong>Caso E</strong></td><td>Cooler torre é mais alto que a largura interna do gabinete.</td><td><em>Analisar em dupla</em></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 6: Preparação do Ambiente e Ferramentas -->
+        <div class="slide">
+            <h2>A Bancada do Cozinheiro: Ambiente e Ferramentas</h2>
+            <p>Montar sem organizar ferramentas e peças é como cozinhar sem separar os ingredientes: atrasa o serviço e multiplica erros.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Kit Essencial na Bancada</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Superfície firme, seca e iluminada:</strong> livre de líquidos e tapetes.</li>
+                        <li><strong>Chave Phillips adequada:</strong> compatível com os parafusos para não espanar.</li>
+                        <li><strong>Recipiente organizador:</strong> separa parafusos de placa, fonte e gabinete.</li>
+                        <li><strong>Manual, pasta térmica e abraçadeiras:</strong> para consulta e acabamento.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Boas Práticas na Desmontagem</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Fotografe antes:</strong> registre a posição original dos cabos e conectores antes de soltar qualquer peça (como ao desmontar um móvel).</li>
+                        <li><strong>Erros comuns:</strong> misturar parafusos diferentes, esquecer ferramentas dentro do gabinete e forçar encaixes.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Eletricidade Estática e Segurança -->
+        <div class="slide">
+            <h2>Eletricidade Estática (ESD) e Riscos Elétricos</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">O Balão nos Cabelos (ESD)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Descargas eletrostáticas invisíveis podem danificar chips de RAM e CPU mesmo sem você sentir choque.</li>
+                        <li><strong>Proteção:</strong> desligue o PC, tire da tomada, use pulseira antiestática (quando disponível) e <strong>segure placas sempre pelas bordas</strong> sem tocar nos contatos dourados.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Proibição Absoluta e Caso Real</h3>
+                    <p style="font-size: 1.02rem;"><strong>Nunca abra uma fonte de alimentação:</strong> capacitores internos retêm cargas elétricas perigosas mesmo fora da tomada.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Caso:</strong> Técnico tirou a RAM e apoiou no tapete; ao recolocar, não deu vídeo. O manuseio incorreto eleva o risco de dano por ESD ou mau contato.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): SEQUÊNCIA E INSTALAÇÃO PRINCIPAL
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. SEQUÊNCIA E INSTALAÇÃO</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Ordem Lógica, Processador, Cooler, Memória RAM e Espaçadores)</p>
+        </div>
+
+        <!-- Slide 9: Sequência Lógica de Montagem -->
+        <div class="slide">
+            <h2>A Lógica da Sequência de Montagem</h2>
+            <p><strong>Analogia:</strong> Você não coloca os móveis na casa antes de fazer a fiação elétrica. Instalar peças na placa-mãe fora do gabinete evita trabalhar em espaços apertados.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Etapas 1 a 6 (Bancada e Gabinete)</h3>
+                    <ol style="font-size: 1.01rem; line-height: 1.56;">
+                        <li>Preparar o ambiente, ferramentas e ESD.</li>
+                        <li>Instalar o <strong>processador</strong> na placa-mãe.</li>
+                        <li>Instalar os módulos de <strong>memória RAM</strong>.</li>
+                        <li>Instalar o <strong>SSD M.2</strong> (se houver).</li>
+                        <li>Instalar o <strong>cooler</strong> (conforme modelo).</li>
+                        <li>Conferir <strong>espaçadores</strong> e espelho no gabinete.</li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Etapas 7 a 11 (Fixação e Cabos)</h3>
+                    <ol start="7" style="font-size: 1.01rem; line-height: 1.56;">
+                        <li>Fixar a placa-mãe nos espaçadores.</li>
+                        <li>Instalar a <strong>fonte</strong> e os discos SATA.</li>
+                        <li>Instalar placas de expansão (vídeo/rede).</li>
+                        <li>Conectar cabos de energia, dados e painel frontal.</li>
+                        <li>Organizar cabos e fazer a <strong>conferência final</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Prática 02 - A Montagem Embaralhada -->
+        <div class="slide">
+            <h2>Prática 02: A Montagem Embaralhada</h2>
+            <p>Os 6 blocos de montagem abaixo estão fora de ordem. Em duplas, <strong>organizem a sequência lógica do 1º ao 6º passo</strong> e justifiquem por que essa ordem evita retrabalho:</p>
+            <div class="card" style="margin-top: 0.7rem; background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                <ul style="font-size: 1.12rem; line-height: 1.75;">
+                    <li><strong>[ A ]</strong> Conferir todas as conexões e o afastamento dos cabos antes de energizar.</li>
+                    <li><strong>[ B ]</strong> Instalar e fixar a placa-mãe sobre os espaçadores do gabinete.</li>
+                    <li><strong>[ C ]</strong> Preparar o ambiente, separar parafusos e conferir a compatibilidade das peças.</li>
+                    <li><strong>[ D ]</strong> Instalar processador, memória RAM e M.2 na placa-mãe sobre a bancada.</li>
+                    <li><strong>[ E ]</strong> Conectar os cabos de alimentação elétrica, transmissão de dados e painel frontal.</li>
+                    <li><strong>[ F ]</strong> Instalar a fonte de alimentação e os dispositivos de armazenamento no gabinete.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 11: Instalação do Processador e Cooler -->
+        <div class="slide">
+            <h2>Processador (Chave/Fechadura) e Sistema de Refrigeração</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Cuidados no Socket</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Se uma chave não entra na fechadura, forçar quebra a chave e a fechadura.</li>
+                        <li>Alinhe a marcação triangular, solte suavemente sem pressionar o chip e trave a alavanca do socket conforme o manual.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Pasta Térmica e Erros no Cooler</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Pasta térmica:</strong> preenche microespaços entre superfícies (não é cola e excesso prejudica).</li>
+                        <li><strong>Erros fatais:</strong> esquecer a película plástica na base do cooler, fixação frouxa ou deixar o cabo <code>CPU_FAN</code> desconectado (causa desligamento em minutos).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Instalação da Memória RAM -->
+        <div class="slide">
+            <h2>Instalação da Memória RAM e Canais (Slots)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Quebra-Cabeça e Travamento</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>O <strong>recorte inferior</strong> impede instalar o módulo invertido ou em geração incompatível.</li>
+                        <li>Alinhe o recorte, pressione firme por igual nas extremidades até as travas laterais clicarem completamente.</li>
+                        <li><strong>Canais (Caixas de Supermercado):</strong> em placas de 4 slots com 2 módulos, consulte o manual (geralmente <code>A2</code> e <code>B2</code>) para aproveitar dois canais.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Caso: Memória Nova Não Apareceu</h3>
+                    <p style="font-size: 1.02rem;">Um técnico instalou mais 8 GB em um PC que já tinha 8 GB, mas o Windows continua mostrando apenas <strong>8 GB</strong>.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Hipóteses:</strong> módulo mal encaixado (um lado sem travar), sujeira no slot, incompatibilidade ou defeito no encaixe — não condene a peça de imediato.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Fixação da Placa-Mãe e Espaçadores -->
+        <div class="slide">
+            <h2>Fixação da Placa-Mãe e Espaçadores</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Pés de Apoio (Espaçadores)</h3>
+                    <p style="font-size: 1.02rem;">Os espaçadores mantêm a placa-mãe afastada da chapa metálica do gabinete nos furos exatos de fixação.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Perigo duplo:</strong> montar sem espaçadores gera curto-circuito; deixar um espaçador sobrando em local sem furo na placa também encosta nas trilhas traseiras e provoca curto.</p>
+                </div>
+                <div class="card">
+                    <h3 class="highlight-1">Alinhamento e Torque</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Instale o <strong>espelho traseiro (I/O shield)</strong> antes de posicionar a placa-mãe.</li>
+                        <li>Alinhe as portas traseiras sem forçar abas metálicas para dentro dos conectores USB/rede.</li>
+                        <li>Aperte os parafusos com firmeza, mas <strong>sem excesso</strong> para não envergar ou trincar a placa.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): ALIMENTAÇÃO, CONEXÕES E FLUXO DE AR
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. ALIMENTAÇÃO E CONEXÕES</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(Cabos da Fonte, Armazenamento, Painel Frontal, GPU e Fluxo de Ar)</p>
+        </div>
+
+        <!-- Slide 15: Fonte de Alimentação e Conectores -->
+        <div class="slide">
+            <h2>Fonte de Alimentação: Cada Cabo no Seu Lugar</h2>
+            <table>
+                <thead>
+                    <tr><th style="width: 28%;">Conector da Fonte</th><th style="width: 72%;">Destino e Cuidados Críticos</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>ATX 24 pinos</strong></td><td>Alimentação principal da placa-mãe (lateral direita). Deve encaixar até a trava travar.</td></tr>
+                    <tr><td><strong>EPS 4 ou 8 pinos (CPU)</strong></td><td>Alimenta exclusivamente o circuito do processador (canto superior). Esquecê-lo faz o PC girar ventoinhas sem inicializar.</td></tr>
+                    <tr><td><strong>PCIe 6+2 pinos</strong></td><td>Alimentação extra para placas de vídeo dedicadas. <em>Nunca force um cabo PCIe no conector EPS da CPU!</em></td></tr>
+                    <tr><td><strong>SATA de energia</strong></td><td>Alimenta HDs, SSDs de 2,5" e controladoras internas.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.03rem; color: var(--alert);"><strong>Regra de Fontes Modulares:</strong> Jamais misture cabos modulares de marcas ou modelos de fontes diferentes — a pinagem interna muda e pode queimar componentes.</p>
+        </div>
+
+        <!-- Slide 16: Conexões de Armazenamento -->
+        <div class="slide">
+            <h2>Armazenamento: Energia + Dados e Encaixe M.2</h2>
+            <p><strong>Analogia do Telefone Fixo:</strong> Um telefone sem fio precisa do cabo de energia na tomada e do cabo telefônico para conversar. O HD/SSD SATA também precisa de dois cabos.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">SATA vs. M.2</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>HD / SSD 2,5" SATA:</strong> recebe cabo largo de energia (da fonte) + cabo fino de dados (para a placa-mãe).</li>
+                        <li><strong>SSD M.2:</strong> encaixa direto na placa-mãe sem cabos (fixado por parafuso próprio). Conferir se o slot aceita SATA ou NVMe.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Qual Conexão Está Faltando?</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Só energia conectada:</strong> disco gira/liga, mas não aparece no Windows.</li>
+                        <li><strong>Só cabo de dados conectado:</strong> disco fica morto sem alimentação.</li>
+                        <li><strong>M.2 incompatível com o slot:</strong> encaixa fisicamente, mas não é reconhecido.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Painel Frontal e Placa de Vídeo -->
+        <div class="slide">
+            <h2>Painel Frontal (Interruptor) e Placa de Vídeo</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Conectores do Gabinete (Consulte o Manual)</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><code>Power SW</code> (botão ligar) e <code>Reset SW</code> (reiniciar): se o interruptor não for ligado na placa, o PC não reage ao botão mesmo com energia.</li>
+                        <li><code>Power LED</code> / <code>HDD LED</code>: luzes indicadoras (respeitar positivo/negativo).</li>
+                        <li><code>USB frontal</code> e <code>Áudio frontal</code>: encaixes específicos na borda da placa.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Placa de Vídeo e Saída Errada</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Instale no slot <strong>PCIe x16</strong>, parafuse no espelho do gabinete e conecte a energia PCIe (se exigida).</li>
+                        <li><strong>Erro clássico:</strong> conectar o cabo do monitor na saída da <em>placa-mãe</em> em vez das saídas da <em>placa de vídeo dedicada</em> — o PC liga, mas a tela fica sem sinal.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Organização de Cabos e Circulação de Ar -->
+        <div class="slide">
+            <h2>Organização de Cabos e Ventilação Cruzada</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Casa com Ventilação Cruzada</h3>
+                    <p style="font-size: 1.02rem;">O ar frio entra normalmente pela <strong>frente/baixo</strong> do gabinete, passa pelos componentes quentes e o ar quente sai por <strong>trás/cima</strong>.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;">Cabos soltos no meio do gabinete bloqueiam esse fluxo e acumulam poeira nos dissipadores.</p>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Acabamento Seguro e Caso Real</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Use abraçadeiras sem apertar ou dobrar cabos em ângulos fechados e deixe folga nos conectores.</li>
+                        <li><strong>Caso:</strong> Após montagem, o PC faz ruído repetitivo — um cabo ficou encostando nas pás da ventoinha. <em>Corrija somente com o PC desligado e fora da tomada.</em></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): CONFERÊNCIA, INSPEÇÃO E ASSISTÊNCIA
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. CONFERÊNCIA E INSPEÇÃO</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Checklist Pré-Energização, Inspeção de Erros e Chamados Técnicos)</p>
+        </div>
+
+        <!-- Slide 20: Checklist Pré-Inicialização -->
+        <div class="slide">
+            <h2>Inspeção Antes de Ligar (Checklist de Viagem)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Estrutura, CPU e Memória</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li>Nenhum parafuso ou ferramenta solta dentro do gabinete.</li>
+                        <li>Placa-mãe alinhada nos espaçadores corretos.</li>
+                        <li>Cooler bem fixado, sem película e com <code>CPU_FAN</code> ligado.</li>
+                        <li>Módulos de RAM encaixados com as duas travas fechadas.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Energia, Dados e Primeira Ligada</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li>Cabos <strong>24 pinos</strong>, <strong>EPS (CPU)</strong> e <strong>PCIe (GPU)</strong> firmes até a trava.</li>
+                        <li>SSDs/HDs com energia e dados; <code>Power SW</code> conectado; cabos longe de ventoinhas; monitor na saída certa.</li>
+                        <li><strong>Ao ligar:</strong> observar ventoinhas, imagem inicial, ausência de ruídos estranhos e aguardar (o 1º boot pode demorar mais).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: Prática 03 - O Inspetor de Montagem -->
+        <div class="slide">
+            <h2>Prática 03: O Inspetor de Montagem</h2>
+            <p>Assumam a bancada de auditoria. Para cada irregularidade encontrada em um PC recém-montado, indiquem <strong>qual componente é afetado</strong>, <strong>a consequência</strong> e <strong>como corrigir</strong>:</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--alert);">
+                    <ul style="font-size: 1.02rem; line-height: 1.62;">
+                        <li><strong>Inspeção A:</strong> Um módulo de memória RAM está com uma das travas laterais semiaberta.</li>
+                        <li><strong>Inspeção B:</strong> O conector de 8 pinos no canto superior esquerdo da placa-mãe ficou vazio.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <ul style="font-size: 1.02rem; line-height: 1.62;">
+                        <li><strong>Inspeção C:</strong> O cooler foi parafusado sem retirar a película plástica transparente da base de cobre.</li>
+                        <li><strong>Inspeção D:</strong> Um cabo de alimentação SATA passa encostado na ventoinha frontal do gabinete.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: Prática 04 - Assistência Técnica com Novas Evidências -->
+        <div class="slide">
+            <h2>Prática 04: Investigação Policial (Novas Evidências)</h2>
+            <p>Uma nova pista pode mudar toda a hipótese inicial. Analisem o chamado e reavaliem o diagnóstico diante da nova evidência:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 32%;">Relato Inicial</th><th style="width: 38%;">Nova Evidência Obtida</th><th style="width: 30%;">O Que Investigar Agora?</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>PC novo não dá sinal ao apertar o botão</td><td>Tomada e cabo de força têm energia</td><td><em>Analisar em grupo</em></td></tr>
+                    <tr><td>PC montado liga, mas não dá imagem</td><td>Monitor funciona normal em outro PC</td><td><em>Analisar em grupo</em></td></tr>
+                    <tr><td>Portas USB frontais não reconhecem pendrive</td><td>Portas traseiras reconhecem o mesmo pendrive</td><td><em>Analisar em grupo</em></td></tr>
+                    <tr><td>Memória RAM extra não aparece no Windows</td><td>Testando um pente por vez, ambos funcionam</td><td><em>Analisar em grupo</em></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 23: Encerramento -->
+        <div class="slide">
+            <h2>O Erro de Quem Está com Pressa</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Frases Perigosas na Bancada</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li><em>"Se não encaixar, basta apertar mais forte."</em></li>
+                        <li><em>"A fonte está fora da tomada, então posso abri-la."</em></li>
+                        <li><em>"As ventoinhas giraram, então já está funcionando 100%."</em></li>
+                        <li><em>"Não preciso olhar o manual nem conferir no final."</em></li>
+                    </ul>
+                </div>
+                <div class="card center" style="background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2); display: flex; flex-direction: column; justify-content: center;">
+                    <h3 class="highlight-2">Na Próxima Aula (Aula 34)</h3>
+                    <p style="margin-top: 0.6rem; font-size: 1.06rem;">Avançaremos para a <strong>Configuração Inicial e Verificação de Funcionamento</strong>: firmware, ordem de boot, reconhecimento de hardware e testes antes da entrega ao cliente.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 23</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });        updateUI();
+    </script>
+</body>
+</html>

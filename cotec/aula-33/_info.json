@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 33 — Manutenção e Segurança: Montagem e Conexão Técnica",
+  "descricao": "Planejamento e compatibilidade de componentes; segurança ESD e riscos elétricos; sequência lógica de montagem; instalação de processador, memória, placa-mãe, fonte, armazenamento, painel frontal e placa de vídeo; organização de cabos, ventilação e inspeção antes de ligar.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 33"
+    },
+    "resumo-aula-33.pdf": {
+      "titulo": "Resumo da aula 33"
+    }
+  }
+}

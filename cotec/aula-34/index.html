@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 34 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.4rem 4rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.7rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.1rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.85rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.45rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.22rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+        p, li { font-size: 1.12rem; line-height: 1.44; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.4rem; padding-left: 1.75rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.4rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.3rem; top: 0.5rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 0.65rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.1rem; margin-top: 0.65rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.05rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.98rem; color: #fff; }
+        th, td { padding: 0.4rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.1rem 0.4rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+        @media (max-width: 340px) {
+            html { font-size: 8.5px; }
+            .slide { padding: 1.3rem 1rem; }
+            .card { padding: 1rem; }
+            .grid-2, .grid-3 { gap: 0.8rem; }
+            h2 { margin-bottom: 0.9rem; }
+            ul, ol { margin-top: 0.7rem; }
+            li { margin-bottom: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Configuração e Validação</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Primeira Inicialização, Ajustes do Windows, Testes Funcionais e Entrega Técnica</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 34 / Dia 04 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1 (18h às 19h): INICIALIZAÇÃO, BIOS/UEFI E CONFERÊNCIA
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. PRIMEIRA INICIALIZAÇÃO</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Níveis de Funcionamento, BIOS/UEFI, Ordem de Boot e Conferência de Hardware)</p>
+        </div>
+
+        <!-- Slide 3: Ligar vs Funcionar vs Validar -->
+        <div class="slide">
+            <h2>O Computador Ligou. Já Está Pronto para Entrega?</h2>
+            <p><strong>Analogia do Automóvel na Oficina:</strong> Ligar o motor não prova que o carro está pronto — ainda é preciso testar freios, direção, faróis e painel antes de entregar ao cliente.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 16%;">PC</th><th style="width: 52%;">Comportamento Observado</th><th style="width: 32%;">Nível Atingido</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>PC A</strong></td><td>Ventoinhas giram, mas o monitor não recebe imagem.</td><td>1. Apenas energização</td></tr>
+                    <tr><td><strong>PC B</strong></td><td>Apresenta imagem inicial, mas não carrega o Windows.</td><td>2. Inicialização de hardware</td></tr>
+                    <tr><td><strong>PC C</strong></td><td>Abre o Windows, mas reconhece só metade da RAM instalada.</td><td>3. Sistema parcial (com falha)</td></tr>
+                    <tr><td><strong>PC D</strong></td><td>Inicia, reconhece todas as peças e atende ao uso previsto.</td><td><strong>4 e 5. Validado para entrega</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 4: BIOS, UEFI e Sala de Controle -->
+        <div class="slide">
+            <h2>Antes do Windows: BIOS, UEFI e Sala de Controle</h2>
+            <p><strong>Analogia da Abertura do Supermercado:</strong> Antes de abrir as portas ao cliente, a equipe confere energia, caixas e equipamentos. No computador, o firmware faz isso antes do sistema operacional.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">O Que Consultar na BIOS / UEFI</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Modelo do processador e quantidade exata de memória RAM reconhecida;</li>
+                        <li>Dispositivos de armazenamento detectados (SSD/HD);</li>
+                        <li>Temperaturas e rotação das ventoinhas;</li>
+                        <li>Data e hora do hardware e prioridades de inicialização.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Caso: Computador Novo Sem Windows</h3>
+                    <p style="font-size: 1.03rem;">Uma empresa compra um PC novo sem sistema instalado. Ele liga, entra na BIOS e mostra CPU, RAM e SSD normais, mas não abre área de trabalho.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Conclusão:</strong> não há defeito físico — falta apenas instalar um sistema operacional ou definir uma opção válida de inicialização.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Ordem de Inicialização (Boot) -->
+        <div class="slide">
+            <h2>Ordem de Inicialização (Procurando a Chave)</h2>
+            <p><strong>Analogia da Chave:</strong> Você procura primeiro no bolso, depois na mochila e por último na gaveta. O firmware busca o sistema operacional seguindo uma lista de prioridades (<em>Ordem de Boot</em>).</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Dispositivos Comuns de Boot</h3>
+                    <ol style="font-size: 1.02rem; line-height: 1.6;">
+                        <li><strong>Pendrive / Mídia de instalação</strong> (usado para instalar ou recuperar);</li>
+                        <li><strong>SSD / HD interno</strong> (onde o Windows fica instalado);</li>
+                        <li><strong>Inicialização pela rede</strong> (comum em ambientes corporativos).</li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Caso: O Instalador que Não Sai da Tela</h3>
+                    <p style="font-size: 1.02rem;">Após instalar o Windows pelo pendrive, o técnico reinicia o PC e a tela de instalação aparece tudo de novo.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;"><strong>Por quê?</strong> O pendrive continua como 1ª opção na ordem de boot. Além disso, reconhecer um SSD na BIOS não garante boot se os arquivos do sistema estiverem ausentes ou corrompidos.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Prática 01 - Conferência do Equipamento Recebido -->
+        <div class="slide">
+            <h2>Prática 01: O Computador Corresponde ao Pedido?</h2>
+            <p>Uma empresa comprou PCs com <strong>6 núcleos, 16 GB de RAM, SSD de 480 GB e Windows</strong>. Usem <code>Windows + R</code> → <code>msinfo32</code> e o <strong>Gerenciador de Tarefas</strong> (<code>Ctrl + Shift + Esc > Desempenho</code>) para auditar a máquina de vocês:</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-1">O Que Conferir na Tela</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Fabricante, modelo e versão/modo do BIOS;</li>
+                        <li>Modelo do processador e núcleos físicos;</li>
+                        <li>Memória RAM instalada e espaço do SSD;</li>
+                        <li>Rede e placa de vídeo reconhecidas.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Análise Crítica</h3>
+                    <p style="font-size: 1.02rem;">Pequena diferença no SSD (ex: 447 GB em vez de 480 GB) vem da conversão de unidades e áreas reservadas.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.45rem; color: #fff;">Mas se o sistema mostra <strong>8 GB quando deveriam existir 16 GB</strong>, o equipamento não deve ser aceito sem investigação.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): CONFIGURAÇÃO INICIAL DO WINDOWS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. CONFIGURAÇÃO DO SISTEMA</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Instalar vs. Configurar, Região, Data/Hora, Teclado, Vídeo e Energia)</p>
+        </div>
+
+        <!-- Slide 8: Instalar vs Configurar vs Validar -->
+        <div class="slide">
+            <h2>Instalar, Configurar e Validar (Casa Recém-Construída)</h2>
+            <p><strong>Analogia:</strong> Receber uma casa pronta com paredes e portas é a <em>instalação</em>. Colocar móveis e adaptar os cômodos para quem vai morar é a <em>configuração</em>.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 24%;">Ambiente</th><th style="width: 76%;">Prioridades de Configuração para o Usuário</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Recepção</strong></td><td>Atalhos diretos ao sistema de atendimento, impressora padrão configurada e tela sem desligar rápido demais.</td></tr>
+                    <tr><td><strong>Sala de Aula / Escola</strong></td><td>Contas com permissões adequadas, ferramentas educacionais e ajustes de acessibilidade.</td></tr>
+                    <tr><td><strong>Escritório / Financeiro</strong></td><td>Padrão regional brasileiro (vírgula decimal, R$), rede corporativa e suíte de produtividade.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.7rem; font-size: 1.04rem; color: #fff;"><strong>Diferença chave:</strong> <em>Instalar</em> disponibiliza o Windows → <em>Configurar</em> define o comportamento → <em>Validar</em> testa se funciona na prática.</p>
+        </div>
+
+        <!-- Slide 9: Região, Data e Hora -->
+        <div class="slide">
+            <h2>Região, Data e Hora: Pequenos Ajustes, Grandes Impactos</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Padrões Regionais (BR vs. EUA)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Brasil:</strong> <code>25/12/2026</code> • <code>15,50</code> • <code>R$ 150,00</code></li>
+                        <li><strong>EUA:</strong> <code>12/25/2026</code> • <code>15.50</code> • <code>$150.00</code></li>
+                        <li><strong>Risco:</strong> a data <code>04/07/2026</code> pode ser lida como 4 de julho ou 7 de abril em planilhas se a região estiver errada.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Empresa com Relógios Diferentes</h3>
+                    <p style="font-size: 1.02rem;">Data e hora atrasadas ou adiantadas no computador causam falhas graves:</p>
+                    <ul style="font-size: 1.01rem; margin-top: 0.45rem;">
+                        <li>Erros de <strong>certificados de segurança</strong> em sites HTTPS;</li>
+                        <li>Falha de autenticação em sistemas e e-mails;</li>
+                        <li>Registros cronológicos errados em arquivos salvos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Layout do Teclado e Prática 02 -->
+        <div class="slide">
+            <h2>Layout do Teclado e Prática 02 (Controle Remoto Errado)</h2>
+            <p>Se o teclado físico funciona, mas apertar <code>ç</code> ou <code>?</code> digita outro símbolo, o layout configurado no Windows não corresponde ao teclado físico (ex: <strong>ABNT2</strong> vs. padrão americano).</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Prática 02: Teste de Caracteres</h3>
+                    <p style="font-size: 1.02rem;">Abram o <strong>Bloco de Notas</strong> e digitem exatamente:</p>
+                    <p style="font-size: 1.05rem; color: #fff; margin: 0.45rem 0;"><code>ç Ç á é í ó ú ã õ</code><br><code>@ # $ % & * ( ) / ? \ : ; " '</code><br><code>R$ 150,50</code></p>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Onde Conferir Sem Trocar o Teclado</h3>
+                    <p style="font-size: 1.02rem;">Consultem <code>Configurações > Hora e idioma > Idioma e região</code> (sem alterar configurações institucionais permanentes).</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Dica prática:</strong> o atalho <code>Windows + Espaço</code> alterna entre layouts de teclado disponíveis (muitas vezes apertado sem querer pelo usuário).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Vídeo (Resolução vs Escala) e Múltiplos Monitores -->
+        <div class="slide">
+            <h2>Resolução vs. Escala e Projeção (Mosaico e Livro)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Resolução ≠ Escala (<code>Sistema > Tela</code>)</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Resolução (Mosaico):</strong> quantidade de pontos (pixels) da tela (ex: <code>1920×1080</code>). Mantenha a opção <em>(Recomendável)</em> para não embaçar.</li>
+                        <li><strong>Escala (Letras Maiores):</strong> aumenta ícones e textos (100%, 125%, 150%) para leitura confortável sem perder nitidez.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Projeção: Atalho <code>Windows + P</code></h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Somente tela do PC / Segunda tela:</strong> ativa apenas um monitor.</li>
+                        <li><strong>Duplicar:</strong> mostra a mesma tela no notebook e no projetor.</li>
+                        <li><strong>Estender:</strong> amplia a área de trabalho somando as duas telas.</li>
+                        <li><em>Caso:</em> se o projetor está ligado no cabo mas não exibe nada, cheque <code>Win + P</code> e a entrada (HDMI/VGA) do projetor.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Energia e Prática 03 -->
+        <div class="slide">
+            <h2>Estados de Energia e Prática 03 (Perfis de Usuário)</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="highlight-2">Funcionamento de uma Loja</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Tela desligada:</strong> apaga a vitrine, mas a loja segue ativa.</li>
+                        <li><strong>Suspensão:</strong> pausa rápida de baixo consumo mantendo sessão na RAM.</li>
+                        <li><strong>Hibernação:</strong> salva sessão no SSD/HD e desliga (retoma depois).</li>
+                        <li><strong>Desligar / Reiniciar:</strong> encerra tudo (reiniciar recarrega drivers e sistema).</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 03: Configurando por Perfil</h3>
+                    <p style="font-size: 0.99rem;">Em duplas, definam quais configurações priorizar para cada perfil (localizem os menus no Windows sem alterar permanentemente):</p>
+                    <ul style="font-size: 0.98rem; margin-top: 0.4rem;">
+                        <li><strong>Perfil A (Recepcionista):</strong> consulta a tela o dia todo.</li>
+                        <li><strong>Perfil B (Baixa visão):</strong> dificuldade para ler textos pequenos.</li>
+                        <li><strong>Perfil C (Professor):</strong> apresenta aulas no projetor.</li>
+                        <li><strong>Perfil D (Externo):</strong> trabalha na bateria em viagens.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): TESTES FUNCIONAIS DOS DISPOSITIVOS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. TESTES FUNCIONAIS</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(Reconhecimento vs. Uso Real, Teclado, Mouse, Monitor, Áudio, Disco e Rede)</p>
+        </div>
+
+        <!-- Slide 14: Reconhecimento vs Funcionamento e Drivers -->
+        <div class="slide">
+            <h2>Reconhecer Não Garante Funcionamento Completo</h2>
+            <p><strong>Analogia do Funcionário Recém-Contratado:</strong> Ter nome na folha e crachá não garante que ele recebeu as ferramentas para trabalhar. O mesmo vale para dispositivos no Windows.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">As 3 Etapas da Verificação</h3>
+                    <ol style="font-size: 1.02rem; line-height: 1.6;">
+                        <li><strong>Identificação:</strong> aparece sem alerta amarelo no <em>Gerenciador de Dispositivos</em> (<code>devmgmt.msc</code>)?</li>
+                        <li><strong>Configuração:</strong> está habilitado e selecionado como padrão?</li>
+                        <li><strong>Teste Funcional:</strong> executa de fato a tarefa real?</li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Controle Remoto Universal (Drivers)</h3>
+                    <p style="font-size: 1.02rem;"><strong>Drivers genéricos</strong> do Windows entregam funções básicas (como um controle universal que só liga e muda canal).</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Drivers específicos</strong> do fabricante liberam recursos avançados de vídeo, áudio, scanner e energia.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Prática 04 - Teste de Teclado, Mouse e Monitor -->
+        <div class="slide">
+            <h2>Prática 04: Inspeção de Teclado, Mouse e Monitor</h2>
+            <p><strong>Analogia:</strong> Só descobrimos se uma caneta tem tinta tentando escrever. Executem os 3 testes práticos no computador:</p>
+            <div class="grid-3">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">1. Teclado (Bloco de Notas)</h3>
+                    <p style="font-size: 1rem;">Digitem letras, números, acentos, <code>Shift</code>, <code>Enter</code>, <code>Espaço</code> e movam o cursor com as setas direcionais.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">2. Mouse (Paint + Navegador)</h3>
+                    <p style="font-size: 1rem;">Desenhem linha, retângulo e círculo preenchidos no <strong>Paint</strong> (arraste e clique) e testem a roda de rolagem.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">3. Monitor (Cores no Paint)</h3>
+                    <p style="font-size: 1rem;">Preencham a tela com cores sólidas (branco, preto, azul) para checar nitidez, linhas estranhas ou pontos falhos.</p>
+                </div>
+            </div>
+            <p style="margin-top: 0.7rem; font-size: 1.02rem; color: #fff;"><em>Caso profissional:</em> Se o mouse falha apenas na mesa de vidro ou brilhante, o problema está na superfície, não no sensor.</p>
+        </div>
+
+        <!-- Slide 16: Áudio (Entrada e Saída) -->
+        <div class="slide">
+            <h2>Áudio: Ouvir e Falar (Configurações > Sistema > Som)</h2>
+            <p><strong>Analogia da Ligação Telefônica:</strong> Você pode ouvir bem a outra pessoa enquanto seu microfone está mudo — entrada e saída são caminhos independentes.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 34%;">Sintoma Observado</th><th style="width: 66%;">O Que Investigar Primeiro</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Nenhum som é reproduzido</strong></td><td>Nível de volume, ícone de mudo e dispositivo de saída selecionado.</td></tr>
+                    <tr><td><strong>Som sai pelo monitor em vez do fone</strong></td><td>Alterar o <strong>Dispositivo de Saída</strong> ativo nas configurações de Som.</td></tr>
+                    <tr><td><strong>Microfone não capta voz na barra</strong></td><td>Dispositivo de entrada selecionado, volume do microfone e plugue.</td></tr>
+                    <tr><td><strong>Funciona no Windows, falha no navegador</strong></td><td>Permissão de microfone bloqueada pelo navegador ou pelo site.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 17: Armazenamento e Rede (Estrada Bloqueada) -->
+        <div class="slide">
+            <h2>Teste de Armazenamento e Diagnóstico de Rede</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Teste Rápido de Escrita/Leitura</h3>
+                    <ol style="font-size: 1.01rem; line-height: 1.56;">
+                        <li>Criem a pasta <code>Aula_04_Verificacao</code> em Documentos.</li>
+                        <li>Criem <code>Teste_Funcionamento.txt</code>, salvem, fechem, abram de novo, editem e façam uma cópia.</li>
+                        <li>Isso valida leitura e escrita básicas no sistema de arquivos.</li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Rede Local vs. Internet (Estrada)</h3>
+                    <p style="font-size: 1.01rem;">Você pode circular nas ruas do bairro (<em>rede local</em>) mesmo com a rodovia bloqueada (<em>sem internet</em>).</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Em <code>Configurações > Rede e Internet</code>, confira estado e adaptador. Se sites externos abrem e só o sistema da empresa falha, a internet está ok — investigue o serviço.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): VALIDAÇÃO, REGISTRO E CONTROLE DE QUALIDADE
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. VALIDAÇÃO E ENTREGA</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Critérios de Aceitação, Laudo de Vistoria, Auditoria em Dupla e Qualidade)</p>
+        </div>
+
+        <!-- Slide 19: Entrega de Residência e Critérios de Teste -->
+        <div class="slide">
+            <h2>Quando o Computador Está Pronto para Entrega?</h2>
+            <p><strong>Analogia da Entrega de Casa Nova:</strong> Paredes pintadas não garantem que as torneiras têm água ou as tomadas têm energia. Só há validação após testar o que o cliente vai usar.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 24%;">Tipo de Verificação</th><th style="width: 40%;">Procedimento Realizado</th><th style="width: 36%;">Resultado Objetivo (Evite só "OK")</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Reconhecimento</strong></td><td>Consultar <code>msinfo32</code> e Gerenciador de Tarefas</td><td>16 GB RAM e SSD 480 GB identificados</td></tr>
+                    <tr><td><strong>Interação</strong></td><td>Digitação de acentos e desenho no Paint</td><td>Teclado ABNT2 e cliques precisos</td></tr>
+                    <tr><td><strong>Armazenamento</strong></td><td>Criar, salvar, reabrir e copiar arquivo <code>.txt</code></td><td>Leitura e escrita sem erros</td></tr>
+                    <tr><td><strong>Rede e Áudio</strong></td><td>Abrir dois sites e testar som na saída escolhida</td><td>Páginas carregadas e áudio no fone</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 20: Prática 05 - Inspeção Técnica e Registro no Word -->
+        <div class="slide">
+            <h2>Prática 05: Inspeção Funcional e Laudo de Vistoria</h2>
+            <p>Um <strong>laudo de vistoria</strong> evita conflitos após a entrega. Executem os testes na máquina de vocês e criem um registro rápido no <strong>Word</strong> (ou Bloco de Notas):</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Itens Obrigatórios da Vistoria</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li>Sistema inicia, CPU, RAM e SSD reconhecidos;</li>
+                        <li>Teclado (ABNT2), mouse e imagem do monitor;</li>
+                        <li>Data/hora corretas, gravação/leitura de arquivo;</li>
+                        <li>Rede, áudio e microfone (marcar <em>N/A</em> se não houver).</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Estrutura do Registro Técnico</h3>
+                    <p style="font-size: 0.99rem; line-height: 1.55;">
+                        <strong>Responsável e Data</strong> • <strong>Identificação do PC</strong><br>
+                        <strong>Testes realizados e resultados objetivos</strong><br>
+                        <strong>Irregularidades / Recursos não testados</strong><br>
+                        <strong>Conclusão:</strong> Liberado, Ajustar ou Encaminhar.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: Prática 06 - Auditoria Cruzada em Duplas -->
+        <div class="slide">
+            <h2>Prática 06: Um Técnico Audita o Outro + Novo Requisito</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-3);">
+                    <h3 class="highlight-3">1. Conferência Independente</h3>
+                    <p style="font-size: 1.02rem;">Em duplas, o <strong>Estudante B</strong> lê o laudo do <strong>Estudante A</strong> e escolhe 3 itens para reproduzir ao vivo na máquina do colega (ex: reabrir o arquivo de teste, conferir a RAM ou digitar caracteres).</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">2. Mudança de Finalidade</h3>
+                    <p style="font-size: 1rem;">Os testes anteriores bastam se o cliente avisar de última hora que:</p>
+                    <ul style="font-size: 0.98rem; margin-top: 0.35rem;">
+                        <li>O PC da recepção fará <strong>videoconferências</strong>;</li>
+                        <li>O PC da sala será ligado a um <strong>projetor</strong>;</li>
+                        <li>O usuário tem <strong>dificuldade de leitura</strong>;</li>
+                        <li>O PC administrativo usará uma <strong>impressora em rede</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: Controle de Qualidade (Decisão de Entrega) -->
+        <div class="slide">
+            <h2>Controle de Qualidade: Liberar, Ajustar ou Investigar?</h2>
+            <p>Analisem os cenários abaixo e definam a decisão técnica correta antes de assinar a entrega:</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--warning);">
+                    <ul style="font-size: 1.01rem; line-height: 1.58;">
+                        <li><strong>Cenário 1 (Recepção):</strong> Windows, teclado e Word funcionam, mas a impressora do setor não foi testada.</li>
+                        <li><strong>Cenário 2 (Relatório):</strong> A assistência entregou o papel escrito apenas: <em>"Computador testado. Está funcionando."</em></li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <ul style="font-size: 1.01rem; line-height: 1.58;">
+                        <li><strong>Cenário 3 (Compra):</strong> Empresa comprou 10 PCs de 16 GB, mas 4 vieram com 8 GB instalados.</li>
+                        <li><strong>Cenário 4 (SSD Novo):</strong> SSD instalado aparece no Gerenciador de Dispositivos, mas não aparece em <em>Este Computador</em>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Encerramento -->
+        <div class="slide">
+            <h2>Regra de Ouro da Validação e Próxima Aula</h2>
+            <div class="card" style="border-color: var(--accent-1);">
+                <h3 class="highlight-1">O Compromisso da Entrega Profissional</h3>
+                <p style="font-size: 1.18rem; margin-top: 0.45rem; color: #fff;"><strong>Ligar</strong> é diferente de <strong>funcionar</strong>. <strong>Funcionar</strong> é diferente de <strong>atender à necessidade do usuário</strong>. Só libere um equipamento após validar e registrar as funcionalidades reais solicitadas.</p>
+            </div>
+            <div class="card center" style="margin-top: 1.3rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <h3 class="highlight-2">Na Próxima Aula (Aula 35)</h3>
+                <p style="margin-top: 0.55rem;">Avançaremos para <strong>Manutenção Preventiva</strong>: tipos de sujeira, materiais adequados, avaliação de risco no ambiente e elaboração de rotinas profissionais de conservação.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 23</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });        updateUI();
+    </script>
+</body>
+</html>

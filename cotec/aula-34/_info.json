@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 34 — Manutenção e Segurança: Configuração e Validação do Sistema",
+  "descricao": "BIOS/UEFI e ordem de inicialização; configurações regionais, teclado, vídeo, energia e projeção; testes funcionais de teclado, mouse, tela, áudio, armazenamento e rede; laudo técnico e critérios de entrega do computador.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 34"
+    },
+    "resumo-aula-34.pdf": {
+      "titulo": "Resumo da aula 34"
+    }
+  }
+}
