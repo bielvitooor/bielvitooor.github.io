@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 35 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.4rem 4rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.7rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.1rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.85rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.45rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.22rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+        p, li { font-size: 1.12rem; line-height: 1.44; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.4rem; padding-left: 1.75rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.4rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.3rem; top: 0.5rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 0.65rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.1rem; margin-top: 0.65rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.05rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.98rem; color: #fff; }
+        th, td { padding: 0.4rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.1rem 0.4rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+        @media (max-width: 340px) {
+            html { font-size: 8.5px; }
+            .slide { padding: 1.3rem 1rem; }
+            .card { padding: 1rem; }
+            .grid-2, .grid-3 { gap: 0.8rem; }
+            h2 { margin-bottom: 0.9rem; }
+            ul, ol { margin-top: 0.7rem; }
+            li { margin-bottom: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Manutenção Preventiva</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Cuidados Ambientais, Limpeza Técnica e Planejamento de Rotinas</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 35 / Dia 05 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1 (18h às 19h): FUNDAMENTOS E CUSTOS DA PREVENÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. FUNDAMENTOS DA PREVENÇÃO</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Tipos de Manutenção, Indisponibilidade, Custos e Desgaste Natural)</p>
+        </div>
+
+        <!-- Slide 3: Por que computadores iguais envelhecem diferente -->
+        <div class="slide">
+            <h2>Equipamentos Iguais, Resultados Diferentes</h2>
+            <p><strong>Analogia do Automóvel:</strong> Dois carros idênticos saem da fábrica no mesmo dia. Quem faz revisões e troca o óleo roda anos sem surpresas; quem só para quando quebra gasta mais e fica na mão.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Empresa A (Postura Preventiva)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Inspeções periódicas e entradas de ar livres;</li>
+                        <li>Ambiente limpo e cabos organizados;</li>
+                        <li>Histórico de ocorrências registrado;</li>
+                        <li>Equipe orientada sobre boas práticas.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Empresa B (Postura Reativa)</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Só olha para o PC quando ele para de ligar;</li>
+                        <li>Poeira acumulada e gabinete em nicho fechado;</li>
+                        <li>Nenhum registro do histórico da máquina;</li>
+                        <li>Interrupções inesperadas no expediente.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Preventiva, Corretiva e Preditiva -->
+        <div class="slide">
+            <h2>Três Formas de Cuidar do Hardware</h2>
+            <p>A manutenção vai além de consertar peças quebradas: envolve <strong>inspecionar, limpar, monitorar e antecipar riscos</strong>.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 22%;">Modalidade</th><th style="width: 24%;">Quando Atua?</th><th style="width: 54%;">Objetivo e Exemplo Prático</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Preventiva</strong></td><td>Antes da falha</td><td>Reduz riscos com ações programadas (limpeza de filtros e inspeção de cabos).</td></tr>
+                    <tr><td><strong>Corretiva</strong></td><td>Após a falha</td><td>Restabelece o equipamento depois que quebrou (trocar ventoinha parada).</td></tr>
+                    <tr><td><strong>Preditiva</strong></td><td>Por monitoramento</td><td>Acompanha sinais de desgaste e temperatura para planejar a troca antes da parada.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.7rem; font-size: 1.03rem; color: #fff;"><strong>Atenção:</strong> A manutenção preventiva reduz drasticamente os riscos, mas não elimina falhas por desgaste natural ou defeito de fabricação.</p>
+        </div>
+
+        <!-- Slide 5: Indisponibilidade e Custos -->
+        <div class="slide">
+            <h2>O Custo Invisível da Indisponibilidade</h2>
+            <p><strong>Analogia do Caixa de Supermercado:</strong> Se um caixa trava no horário de pico, o prejuízo não é só o valor da peça — são as filas, clientes insatisfeitos e vendas perdidas.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">O Que Uma Parada Bloqueia?</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Atendimento ao público e emissão de notas;</li>
+                        <li>Acesso a sistemas e planilhas financeiras;</li>
+                        <li>Comunicação entre setores da empresa.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">O Conceito de Indisponibilidade</h3>
+                    <p style="font-size: 1.03rem;">É o tempo em que o computador fica fora de operação quando a equipe precisa dele. Em máquinas críticas (recepção, caixa), prevenir custa muito menos que parar.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Prática 01 - Quanto Custa Esperar Quebrar? -->
+        <div class="slide">
+            <h2>Prática 01: Quanto Custa Esperar o Problema Acontecer?</h2>
+            <p>Uma empresa com <strong>10 computadores</strong> compara duas estratégias de atendimento (valores simulados):</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 40%;">Item de Despesa</th><th style="width: 30%;">Estratégia Preventiva</th><th style="width: 30%;">Estratégia Corretiva</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Equipamentos atendidos</strong></td><td>10 computadores</td><td>3 computadores com falha</td></tr>
+                    <tr><td><strong>Custo por intervenção</strong></td><td>R$ 60,00 por PC</td><td>R$ 350,00 por conserto</td></tr>
+                    <tr><td><strong>Custo da parada (indisponibilidade)</strong></td><td>R$ 0,00 (agendado)</td><td>R$ 120,00 por PC parado</td></tr>
+                    <tr><td><strong>Custo Total Simulado</strong></td><td><em>Calcular em dupla</em></td><td><em>Calcular em dupla</em></td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.7rem; font-size: 1.04rem; color: #fff;"><strong>Reflexão:</strong> Calculem a diferença entre os cenários. E se apenas 1 computador quebrar no ano: a preventiva ainda se justifica pelo risco de parada?</p>
+        </div>
+
+        <!-- Slide 7: Desgaste Natural e Idade do Equipamento -->
+        <div class="slide">
+            <h2>Desgaste Natural (Um Par de Sapatos)</h2>
+            <p>Um sapato usado todo dia se desgasta com o tempo; conservá-lo prolonga o uso, mas não torna a sola eterna. O mesmo ocorre no hardware:</p>
+            <div class="grid-2">
+                <div class="card">
+                    <h3 class="highlight-2">Componentes que Desgastam</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Ventoinhas:</strong> desgaste mecânico, folga no eixo e ruído.</li>
+                        <li><strong>HDs e SSDs:</strong> desgaste mecânico (HD) ou ciclos de gravação (SSD).</li>
+                        <li><strong>Baterias de notebook:</strong> perda gradual de autonomia.</li>
+                        <li><strong>Pasta térmica e periféricos:</strong> ressecamento e fadiga de botões/cabos.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Caso: 6 Anos vs. 2 Anos</h3>
+                    <p style="font-size: 1.02rem;">Um PC de escritório com <strong>6 anos</strong> funciona estável e limpo. Outro PC de apenas <strong>2 anos</strong> desliga sozinho e faz barulho forte nas ventoinhas.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Qual exige atenção imediata?</strong> A idade isolada não condena um PC — avalie comportamento, histórico e ambiente.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): FATORES AMBIENTAIS E CONSERVAÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. FATORES AMBIENTAIS</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Poeira, Ventilação, Calor, Umidade, Energia e Auditoria do Ambiente)</p>
+        </div>
+
+        <!-- Slide 9: Poeira e Refrigeração -->
+        <div class="slide">
+            <h2>Poeira: O Filtro do Ar-Condicionado</h2>
+            <p>Ventoinhas puxam ar para resfriar o PC, mas trazem poeira junto. Como um filtro entupido, a sujeira nos dissipadores forma um "cobertor térmico" que impede o calor de sair.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Efeitos Graduais da Poeira</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Obstrução das aletas do dissipador e filtros;</li>
+                        <li>Aumento da temperatura interna dos chips;</li>
+                        <li>Ventoinhas girando no máximo com mais ruído;</li>
+                        <li>Acúmulo de sujeira e mau contato em conectores.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Caso: O PC que Ficou Barulhento</h3>
+                    <p style="font-size: 1.02rem;">Um computador silencioso começou a fazer barulho alto ao abrir programas e nunca passou por limpeza interna.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Análise:</strong> o ruído pode ser a ventoinha acelerando por excesso de calor/poeira ou desgaste mecânico — é um sinal claro para inspeção, não confirmação automática de peça queimada.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Temperatura, Ventilação e Posicionamento -->
+        <div class="slide">
+            <h2>Ventilação e Posicionamento (Ventilador no Armário)</h2>
+            <p><strong>Analogia:</strong> Um ventilador ligado dentro de um armário fechado só movimenta o mesmo ar quente. O ambiente externo determina se o PC consegue trocar calor.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Instalações que Sufocam o Hardware</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Gabinete trancado em nicho de madeira sem saída traseira;</li>
+                        <li>Notebook usado sobre cama, travesseiro ou cobertor;</li>
+                        <li>Gabinete direto no chão em área de poeira ou limpeza úmida;</li>
+                        <li>Exposição direta ao sol da janela ou perto de estufas/fornos.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Caso: Só Funciona Bem de Manhã</h3>
+                    <p style="font-size: 1.02rem;">Um PC perto da janela trabalha normal pela manhã, mas à tarde fica lento e barulhento quando o sol bate no gabinete.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Medida sem custo:</strong> reposicionar o computador longe do sol direto, liberar espaço para circulação de ar e checar a ventilação da sala.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Umidade, Líquidos e Emergência -->
+        <div class="slide">
+            <h2>Umidade, Líquidos e Conduta de Emergência</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Ferramenta na Chuva (Corrosão)</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Copos na bancada, infiltrações, fumaça/gordura e mudanças bruscas de frio para calor úmido (<em>condensação</em>) oxidam trilhas e contatos.</li>
+                        <li><strong>Caso do Café:</strong> Se derramar líquido no notebook e ele desligar, <strong>não tente religar</strong> para testar — mesmo seco por fora, resíduos internos causam curto.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Protocolo Imediato Se Molhar</h3>
+                    <ol style="font-size: 1rem; line-height: 1.56;">
+                        <li>Interrompa o uso e desligue imediatamente.</li>
+                        <li>Desconecte da tomada (se for seguro, sem tocar em partes molhadas).</li>
+                        <li><strong>Não</strong> tente ligar novamente nem use secador de cabelo quente.</li>
+                        <li>Não abra baterias internas sem capacitação; encaminhe para avaliação técnica.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Alimentação Elétrica e Proteção -->
+        <div class="slide">
+            <h2>Proteção Elétrica: Régua, Filtro de Linha e Nobreak</h2>
+            <table>
+                <thead>
+                    <tr><th style="width: 26%;">Equipamento</th><th style="width: 74%;">Função Real e Limitações</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Extensão / Régua comum</strong></td><td>Apenas multiplica ou estende tomadas; normalmente não oferece proteção elétrica real.</td></tr>
+                    <tr><td><strong>Filtro de linha adequado</strong></td><td>Ajuda a proteger contra picos e surtos elétricos (conforme modelo e especificações).</td></tr>
+                    <tr><td><strong>Nobreak (Caixa-d'água)</strong></td><td>Reserva temporária de energia: dá tempo de salvar arquivos e desligar corretamente na queda de luz.</td></tr>
+                    <tr><td><strong>Aterramento</strong></td><td>Fundamental na instalação do prédio para segurança contra choques e proteção elétrica.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.03rem; color: var(--alert);"><strong>Segurança:</strong> Tomadas aquecidas, fios descascados ou cheiro de queimado exigem interrupção do uso e encaminhamento a profissional qualificado.</p>
+        </div>
+
+        <!-- Slide 13: Prática 02 - Auditoria do Ambiente -->
+        <div class="slide">
+            <h2>Prática 02: Auditoria Preventiva do Laboratório</h2>
+            <p>Sem abrir gabinetes nem mexer em tomadas, observem a bancada de vocês e avaliem os <strong>3 blocos de conservação</strong>:</p>
+            <div class="grid-3">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">1. Ventilação</h3>
+                    <p style="font-size: 1rem;">Entradas e saídas de ar livres? Espaço adequado atrás do gabinete? Longe de sol direto?</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">2. Conservação</h3>
+                    <p style="font-size: 1rem;">Poeira acumulada nas grades? Teclado, mouse e tela limpos e sem danos visíveis?</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">3. Segurança</h3>
+                    <p style="font-size: 1rem;">Cabos organizados sem tensão? Sem líquidos por perto? Superfície firme?</p>
+                </div>
+            </div>
+            <p style="margin-top: 0.75rem; font-size: 1.03rem; color: #fff;"><strong>Entrega em plenária:</strong> apontem 1 ponto adequado, 1 ponto de melhoria e 1 medida preventiva sem custo.</p>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): MATERIAIS E PROCEDIMENTOS DE LIMPEZA
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. MATERIAIS E LIMPEZA</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(Arsenal Correto vs. Proibido, Limpeza Externa, Interna e Pasta Térmica)</p>
+        </div>
+
+        <!-- Slide 15: Materiais Permitidos vs Proibidos -->
+        <div class="slide">
+            <h2>Um Produto Para Cada Superfície</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Materiais Apropriados</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Pano de microfibra:</strong> não risca nem solta fiapos em telas e carcaças.</li>
+                        <li><strong>Pincel antiestático macio:</strong> remove poeira de grades, teclas e placas compatíveis.</li>
+                        <li><strong>Ar comprimido para eletrônicos:</strong> jatos curtos em dissipadores e cantos difíceis.</li>
+                        <li><strong>Álcool isopropílico:</strong> uso específico em contatos/resíduos (evapora rápido; seguir manual).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Materiais e Práticas Proibidas</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Água direta, multiuso, acetona e álcool em gel:</strong> mancham telas, ressecam plásticos e causam oxidação.</li>
+                        <li><strong>Esponjas abrasivas:</strong> riscam revestimentos.</li>
+                        <li><strong>Aspirador doméstico e secador de cabelo:</strong> risco de estática (ESD) e calor excessivo.</li>
+                        <li><strong>Borracha escolar:</strong> não deve ser usada como rotina em contatos eletrônicos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Prática 03 - Escolhendo o Material Correto -->
+        <div class="slide">
+            <h2>Prática 03: Escolhendo o Material na Bancada</h2>
+            <p>Para cada situação abaixo, indiquem qual <strong>material ou conduta</strong> vocês selecionariam e o que <strong>evitariam</strong>:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 44%;">Situação Encontrada</th><th style="width: 56%;">Material / Procedimento Adequado</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1. Marcas de dedos e poeira na tela do monitor</td><td><em>Definir em grupo</em></td></tr>
+                    <tr><td>2. Poeira acumulada entre as teclas do teclado</td><td><em>Definir em grupo</em></td></tr>
+                    <tr><td>3. Poeira nas aberturas externas do gabinete</td><td><em>Definir em grupo</em></td></tr>
+                    <tr><td>4. Poeira espessa presa no dissipador interno</td><td><em>Definir em grupo</em></td></tr>
+                    <tr><td>5. Resíduo seco de pasta térmica na base do cooler</td><td><em>Definir em grupo</em></td></tr>
+                    <tr><td>6. Resíduo de líquido derramado dentro do notebook</td><td><em>Definir em grupo</em></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 17: Limpeza Externa Passo a Passo -->
+        <div class="slide">
+            <h2>Limpeza Externa: Lente de Óculos e Cuidados</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Monitor e Teclado</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Monitor:</strong> desligue da tomada, passe microfibra seca sem pressionar o painel. Nunca borrife líquido direto na tela.</li>
+                        <li><strong>Teclado:</strong> desconecte, use pincel macio/ar apropriado e pano levemente umedecido apenas se autorizado pelo fabricante — não arranque teclas.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Mouse e Carcaça do Gabinete</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Mouse:</strong> limpe superfície externa, confira a limpeza do sensor óptico inferior e do mousepad.</li>
+                        <li><strong>Gabinete:</strong> limpe carcaça e filtros removíveis (aguarde secar completamente antes de recolocar).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Limpeza Interna e Cuidados com o Ar Comprimido -->
+        <div class="slide">
+            <h2>Limpeza Interna: Precisão Sem Desmontagem Inútil</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Sequência Segura (Somente Desligado)</h3>
+                    <ol style="font-size: 1rem; line-height: 1.56;">
+                        <li>Desligar e desconectar tudo da tomada.</li>
+                        <li>Adotar controle de estática (ESD) na bancada.</li>
+                        <li>Limpar ventoinhas, dissipadores e filtros sem força.</li>
+                        <li>Conferir cabos/conectores antes de fechar e testar.</li>
+                    </ol>
+                    <p style="font-size: 0.98rem; margin-top: 0.45rem; color: #fff;"><strong>Regra:</strong> Não desmonte tudo sem necessidade; desmontagem à toa pode soltar conectores e exigir troca de pasta térmica.</p>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Bicicleta na Descida (Ventoinhas)</h3>
+                    <p style="font-size: 1.02rem;">Nunca use jato de ar para fazer a ventoinha girar em alta velocidade — isso força o mecanismo além do limite previsto.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.55rem; color: #fff;"><strong>Conduta correta:</strong> segure as pás da ventoinha suavemente com o dedo para mantê-la imóvel durante a aplicação de jatos curtos. <em>E nunca abra a fonte!</em></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19: Pasta Térmica e Mitos sobre Limpeza -->
+        <div class="slide">
+            <h2>Pasta Térmica e Mitos da Limpeza</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Quando Trocar a Pasta Térmica?</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Preenche microespaços entre CPU e dissipador para melhorar a troca de calor.</li>
+                        <li><strong>Não existe prazo fixo universal:</strong> troque quando o cooler for removido, quando houver ressecamento evidente ou suspeita térmica confirmada.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Debate Rápido: Verdade ou Mito?</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><em>"Quanto mais pasta térmica colocar, mais frio fica."</em></li>
+                        <li><em>"Posso usar secador de cabelo no frio para tirar poeira."</em></li>
+                        <li><em>"Álcool comum 70% em gel serve para limpar a tela."</em></li>
+                        <li><em>"Se o PC continua lento após limpar, basta limpar de novo."</em></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): PLANEJAMENTO, PRIORIDADES E CRONOGRAMA
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. PLANEJAMENTO E ROTINAS</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Periodicidade por Ambiente, Priorização com Tempo Limitado e Registro no Excel)</p>
+        </div>
+
+        <!-- Slide 21: Periodicidade por Ambiente -->
+        <div class="slide">
+            <h2>Veículos com Rotinas Diferentes: Periodicidade</h2>
+            <p>Um carro de passeio no asfalto não tem o mesmo cronograma que um carro diário em estrada de terra. O ambiente define a frequência:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 28%;">Ambiente de Uso</th><th style="width: 34%;">Condição Principal</th><th style="width: 38%;">Rotina Recomendada</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Escritório Administrativo</strong></td><td>Ambiente limpo e climatizado</td><td>Limpeza externa regular; inspeção interna conforme necessidade.</td></tr>
+                    <tr><td><strong>Laboratório / Escola</strong></td><td>Muitos usuários diferentes</td><td>Higienização frequente de teclado/mouse e checagem de cabos.</td></tr>
+                    <tr><td><strong>Indústria / Oficina / Rua</strong></td><td>Muita poeira ou calor</td><td>Inspeção e limpeza de filtros/entradas de ar em intervalos curtos.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.02rem; color: #fff;"><strong>Sugestão de rotina:</strong> Diária (organização/sem líquidos) → Semanal (externa) → Mensal (ventilação/cabos) → Semestral/Sob demanda (interna).</p>
+        </div>
+
+        <!-- Slide 22: Prática 04 e 05 - Priorização e Planilha no Excel -->
+        <div class="slide">
+            <h2>Prática 04 e 05: Fila de Atendimento e Cronograma</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 04: Só 120 Minutos Disponíveis</h3>
+                    <p style="font-size: 0.96rem;">Quais <strong>ações prioritárias</strong> vocês executam em 2 horas?</p>
+                    <ul style="font-size: 0.94rem; margin-top: 0.35rem;">
+                        <li><strong>PC 01 (Recepção):</strong> ventilação obstruída (30 min)</li>
+                        <li><strong>PC 02 (Financeiro):</strong> dados sem backup recente (35 min)</li>
+                        <li><strong>PC 03 (Estoque):</strong> muita poeira nas grades (45 min)</li>
+                        <li><strong>PC 04 (Adm):</strong> limpo e normal (20 min)</li>
+                        <li><strong>PC 05 (Atendimento):</strong> cabo de força danificado (15 min)</li>
+                        <li><strong>PC 06 (Diretoria):</strong> mouse gasto funcionando (15 min)</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Prática 05: Caderneta no Excel</h3>
+                    <p style="font-size: 0.98rem;">Criem uma planilha de <strong>Controle de Manutenção Preventiva</strong> com as colunas:</p>
+                    <p style="font-size: 0.98rem; color: #fff; margin: 0.4rem 0;"><code>Equipamento | Setor | Última Inspeção | Condição | Prioridade | Próxima Ação</code></p>
+                    <p style="font-size: 0.96rem;">Apliquem filtros e formatação condicional na coluna <em>Prioridade</em> (Alta/Média/Baixa). Depois atualizem o <strong>PC 03</strong> após a limpeza.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Encerramento -->
+        <div class="slide">
+            <h2>O Ciclo Contínuo da Prevenção e Próxima Aula</h2>
+            <div class="card" style="border-color: var(--accent-1);">
+                <h3 class="highlight-1">Ideia Central da Aula 35</h3>
+                <p style="font-size: 1.15rem; margin-top: 0.45rem; color: #fff;">A melhor manutenção não é a que desmonta mais peças ou usa mais produtos, mas a que <strong>observa o ambiente, prioriza riscos reais, preserva os dados e registra as ações</strong>.</p>
+            </div>
+            <div class="card center" style="margin-top: 1.3rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <h3 class="highlight-2">Na Próxima Aula (Aula 36)</h3>
+                <p style="margin-top: 0.55rem;">Avançaremos para <strong>Diagnóstico de Problemas</strong>: metodologia de investigação, isolamento de variáveis e resolução de falhas comuns de inicialização, vídeo, áudio e armazenamento.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 23</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });        updateUI();
+    </script>
+</body>
+</html>
