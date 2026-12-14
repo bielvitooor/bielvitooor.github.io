@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 36 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.4rem 4rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.7rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.1rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.85rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.45rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.22rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+        p, li { font-size: 1.12rem; line-height: 1.44; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.4rem; padding-left: 1.75rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.4rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.3rem; top: 0.5rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 0.65rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.1rem; margin-top: 0.65rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.05rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.98rem; color: #fff; }
+        th, td { padding: 0.4rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.1rem 0.4rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+        @media (max-width: 340px) {
+            html { font-size: 8.5px; }
+            .slide { padding: 1.3rem 1rem; }
+            .card { padding: 1rem; }
+            .grid-2, .grid-3 { gap: 0.8rem; }
+            h2 { margin-bottom: 0.9rem; }
+            ul, ol { margin-top: 0.7rem; }
+            li { margin-bottom: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Diagnóstico de Problemas</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Metodologia de Investigação, Isolamento de Causas e Suporte Técnico</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 36 / Dia 06 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1 (18h às 19h): FUNDAMENTOS DA INVESTIGAÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. METODOLOGIA DE DIAGNÓSTICO</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Relato vs. Evidência, Perguntas-Chave, Eliminação e Isolamento)</p>
+        </div>
+
+        <!-- Slide 3: Consulta Médica e Conceitos -->
+        <div class="slide">
+            <h2>O Relato do Usuário Não é o Diagnóstico Final</h2>
+            <p><strong>Analogia da Consulta Médica:</strong> Dor de cabeça é um sintoma, não a doença. Trocar o processador só porque o cliente acha que ele queimou gera prejuízo sem resolver a lentidão.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 22%;">Etapa</th><th style="width: 38%;">Definição</th><th style="width: 40%;">Exemplo Prático</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Sintoma</strong></td><td>Comportamento observado pelo usuário</td><td>Computador lento ou sistema não abre</td></tr>
+                    <tr><td><strong>Hipótese</strong></td><td>Explicação provável levantada</td><td>Pressão de memória RAM ou falha no serviço</td></tr>
+                    <tr><td><strong>Evidência</strong></td><td>Dado coletado que apoia ou descarta</td><td>RAM em 95% ou outros sites abrindo normal</td></tr>
+                    <tr><td><strong>Causa</strong></td><td>Origem confirmada do problema</td><td>Excesso de abas ou servidor externo fora</td></tr>
+                    <tr><td><strong>Solução</strong></td><td>Ação direcionada + validação</td><td>Adequar uso/memória e confirmar fluidez</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 4: Perguntas Certas + Prática 01 -->
+        <div class="slide">
+            <h2>Fazendo as Perguntas Certas + Prática 01</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Roteiro de Investigação Inicial</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>O que exatamente acontece?</strong> (Define o sintoma real)</li>
+                        <li><strong>Quando começou?</strong> (Conecta a mudanças recentes)</li>
+                        <li><strong>Acontece sempre ou às vezes?</strong> (Constante vs. intermitente)</li>
+                        <li><strong>Apareceu mensagem de erro?</strong> (Dá pistas diretas)</li>
+                        <li><strong>Afeta só este PC ou outros?</strong> (Local vs. rede/servidor)</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 01: O Cliente Não Sabe Explicar</h3>
+                    <p style="font-size: 1.03rem;">O professor fará o papel de um usuário que diz apenas: <em>"Meu computador não está funcionando direito."</em></p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;"><strong>Missão da turma:</strong> façam perguntas objetivas (uma por vez) para isolar o problema antes de sugerir qualquer intervenção.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Diagnóstico por Eliminação e Isolamento de Variáveis -->
+        <div class="slide">
+            <h2>Eliminação (Lâmpada) e Isolamento (Receita do Bolo)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Diagnóstico por Eliminação</h3>
+                    <p style="font-size: 1.02rem;">Antes de trocar uma lâmpada apagada, você checa se há energia na sala. Cada teste descarta hipóteses improváveis e direciona o próximo passo.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;"><strong>Testes comparativos:</strong> testar o mouse em outro PC, abrir o arquivo em outro programa ou acessar o site em outro navegador.</p>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Isolar Uma Variável por Vez</h3>
+                    <p style="font-size: 1.02rem;">Se você muda a farinha, o açúcar, o fermento e a temperatura do forno juntos, nunca saberá o que melhorou o bolo.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Altere <strong>uma condição por vez</strong> e observe o resultado antes de partir para a próxima.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Escala de Intervenção e Segurança -->
+        <div class="slide">
+            <h2>Comece pelo Simples e Seguro (Porta que Não Abre)</h2>
+            <p>Antes de arrombar ou trocar a porta, verifique se está usando a chave certa. Priorize ações reversíveis e de baixo custo:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 24%;">Nível de Risco</th><th style="width: 76%;">Procedimentos Técnicos</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Muito Baixo / Baixo</strong></td><td>Ler mensagem de erro, conferir cabos/entradas, checar volume/layout, reiniciar app.</td></tr>
+                    <tr><td><strong>Moderado</strong></td><td>Reiniciar o computador (após salvar arquivos), testar outro cabo/porta externa.</td></tr>
+                    <tr><td><strong>Elevado</strong></td><td>Reinstalar aplicativo, substituir componente físico compatível.</td></tr>
+                    <tr><td><strong>Destrutivo</strong></td><td>Formatar armazenamento (exige backup prévio e autorização expressa).</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.02rem; color: var(--alert);"><strong>Exceção de Segurança:</strong> Cheiro de queimado, fumaça ou líquido derramado exigem interromper o uso imediatamente.</p>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): DIAGNÓSTICO DE HARDWARE
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. FALHAS DE HARDWARE</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Inicialização, Vídeo, Falhas Intermitentes, Memória, Disco e Periféricos)</p>
+        </div>
+
+        <!-- Slide 8: Não liga, sem imagem ou não inicia -->
+        <div class="slide">
+            <h2>Três Cenários do "Meu Computador Não Liga"</h2>
+            <p><strong>Analogia do Automóvel:</strong> Girar a chave sem sinal, ligar o motor sem o carro andar, ou andar e parar numa estrada bloqueada são problemas em etapas diferentes.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 30%;">Cenário Observado</th><th style="width: 70%;">O Que Investigar Primeiro</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>1. Sem sinal de energia</strong></td><td>Tomada, cabo de força, chave da fonte e botão do gabinete.</td></tr>
+                    <tr><td><strong>2. Liga, mas sem imagem</strong></td><td>Energia do monitor, entrada HDMI/VGA, cabo e saída da placa de vídeo.</td></tr>
+                    <tr><td><strong>3. Dá imagem, não abre Windows</strong></td><td>Mensagem na tela (ex: <em>No bootable device</em>), pendrives plugados e disco.</td></tr>
+                    <tr><td><strong>4. Tela Azul / Reparo Automático</strong></td><td>Alterações recentes, estado do armazenamento, temperatura e memória.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 9: Falhas Constantes vs Intermitentes -->
+        <div class="slide">
+            <h2>Falhas Constantes vs. Intermitentes</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Ventilador com Mau Contato</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li><strong>Constante:</strong> acontece toda vez (ex: tecla nunca responde).</li>
+                        <li><strong>Intermitente:</strong> vai e volta conforme horário, temperatura, tempo de uso ou tarefa pesada.</li>
+                        <li>Um teste rápido de 1 minuto pode mascarar uma falha intermitente — observe o contexto.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Caso: Desliga Só à Tarde</h3>
+                    <p style="font-size: 1.01rem;">Um PC funciona bem de manhã (24 °C), mas desliga à tarde (34 °C) dentro de um móvel fechado ao processar relatórios.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;"><strong>E se continuar desligando após ir para local ventilado?</strong> A hipótese térmica externa perde força; investigue cooler interno, fonte e carga.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Memória e Armazenamento -->
+        <div class="slide">
+            <h2>Interpretando Sintomas de Memória e Armazenamento</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Mesa Pequena vs. Mesa Quebrada</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>RAM Insuficiente:</strong> lentidão ao abrir muitos programas; melhora ao fechar abas.</li>
+                        <li><strong>Possível Defeito na RAM:</strong> travamentos aleatórios, erros de sistema ou tela azul mesmo em tarefas leves.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Quatro Problemas no Armário (Disco)</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Armário cheio:</strong> erro ao salvar ou atualizar (liberar espaço).</li>
+                        <li><strong>Acesso lento:</strong> demora no boot e abertura (atividade 100%).</li>
+                        <li><strong>Folha rasgada:</strong> só um arquivo não abre (arquivo corrompido).</li>
+                        <li><strong>Armário danificado:</strong> vários arquivos falham (risco físico — fazer backup).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Prática 02 + Periféricos -->
+        <div class="slide">
+            <h2>Prática 02: Diagnóstico Depende dos Dados + Periféricos</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Qual Teste Fazer em Cada PC?</h3>
+                    <ul style="font-size: 0.99rem; line-height: 1.54;">
+                        <li><strong>PC A (Lento com vários apps):</strong> CPU 22% | RAM 96% | Disco 92%.</li>
+                        <li><strong>PC B (Demora para abrir tudo):</strong> CPU 15% | RAM 38% | Disco 100%.</li>
+                        <li><strong>PC C (Exportando vídeo):</strong> CPU 99% | RAM 52% | Disco 24%.</li>
+                        <li><strong>PC D (Sistema web lento):</strong> CPU 9% | RAM 35% | Disco 4%.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Encomenda que Não Chegou (Periféricos)</h3>
+                    <p style="font-size: 1.01rem;">Se a webcam funciona no app <em>Câmera</em> do Windows mas não funciona no navegador, o hardware físico está bom.</p>
+                    <p style="font-size: 1rem; margin-top: 0.5rem; color: #fff;">Investigue sempre o elo exato: <strong>Hardware → Conexão → Sistema/Driver → Aplicativo</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): DIAGNÓSTICO DE SOFTWARE E FERRAMENTAS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. SOFTWARE E FERRAMENTAS</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(Extensão da Falha, Gerenciador de Tarefas, Confiabilidade e Rede)</p>
+        </div>
+
+        <!-- Slide 13: Shopping Center e Aplicativo Não Respondendo -->
+        <div class="slide">
+            <h2>Extensão da Falha e "Não Está Respondendo"</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Analogia do Shopping Center</h3>
+                    <p style="font-size: 1.02rem;">Se uma loja tem problema no caixa, o shopping inteiro não quebrou. Identifique o escopo:</p>
+                    <ul style="font-size: 1rem; margin-top: 0.45rem;">
+                        <li><strong>1 arquivo</strong> vs. <strong>1 aplicativo</strong> vs. <strong>1 função</strong> vs. <strong>sistema inteiro</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Aplicativo Ocupado vs. Travado</h3>
+                    <p style="font-size: 1.02rem;">Um programa "Não está respondendo" pode estar apenas processando uma tarefa pesada.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Aguarde alguns instantes e cheque o Gerenciador de Tarefas antes de forçar <em>Finalizar tarefa</em> (que descarta alterações não salvas).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Gerenciador de Tarefas, Monitor de Recursos e Prática 03 -->
+        <div class="slide">
+            <h2>Gerenciador de Tarefas e Monitor de Recursos</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Investigando Consumo Legítimo</h3>
+                    <p style="font-size: 1.01rem;">No <strong>Gerenciador de Tarefas</strong> (<code>Ctrl+Shift+Esc</code>) ou <strong>Monitor de Recursos</strong> (<code>Win+R</code> → <code>resmon</code>), identifique <em>qual processo</em> usa o recurso.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Uma varredura do antivírus ou atualização do Windows pode usar 35 MB/s de disco temporariamente — não desative proteções por isso.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Prática 03: Quem Usa o Computador?</h3>
+                    <ol style="font-size: 1.01rem; line-height: 1.58;">
+                        <li>Abram o Gerenciador de Tarefas e ordenem por <strong>Memória</strong> e <strong>CPU</strong>.</li>
+                        <li>Abram o navegador, observem a mudança nos indicadores e depois fechem-no normalmente para comparar.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Monitor de Confiabilidade e Prática 04 -->
+        <div class="slide">
+            <h2>O Prontuário do PC: Monitor de Confiabilidade</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Histórico de Eventos (<code>perfmon /rel</code>)</h3>
+                    <p style="font-size: 1.01rem;">Pressione <code>Windows + R</code> e digite <code>perfmon /rel</code> para ver a linha do tempo de falhas críticas, avisos e instalações.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;"><strong>Sapatos novos e dor nos pés:</strong> se um app falhou na quinta após uma atualização na quarta, isso é uma <em>hipótese forte</em>, não prova absoluta sem teste.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 04: Investigando o Passado</h3>
+                    <p style="font-size: 1.01rem;">Consultem o <strong>Monitor de Confiabilidade</strong> no computador de vocês:</p>
+                    <ul style="font-size: 1rem; margin-top: 0.45rem;">
+                        <li>Identifiquem a data e o nome de algum evento ou atualização registrada;</li>
+                        <li>Observem se houve repetição em outros dias.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Conectividade, Comandos Básicos e Pesquisa -->
+        <div class="slide">
+            <h2>Conectividade, Comandos Básicos e Pesquisa de Erros</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Cidade e Comandos no Prompt (<code>cmd</code>)</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Se outros sites abrem e só um falha, o problema está no destino, não na sua internet.</li>
+                        <li><code>ipconfig</code>: mostra se o PC recebeu endereço de rede.</li>
+                        <li><code>ping google.com</code>: testa resposta de comunicação (algumas redes bloqueiam ping, então falta de resposta não prova falta de rede).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Como Pesquisar Mensagens de Erro</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Evite:</strong> <em>"computador ruim"</em> ou <em>"word quebrado"</em>.</li>
+                        <li><strong>Use termos específicos:</strong> modelo do equipamento, texto exato do erro e contexto (ex: <em>"Windows não reconhece pendrive na porta frontal"</em>).</li>
+                        <li>Priorize documentações oficiais e evite "reparadores automáticos" desconhecidos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): LABORATÓRIO DE ATENDIMENTO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. LABORATÓRIO DE SUPORTE</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Simulação em Duplas, Informações Progressivas, Registro e Limites)</p>
+        </div>
+
+        <!-- Slide 18: Prática 05 - Um estudante cria o problema -->
+        <div class="slide">
+            <h2>Prática 05: Um Cria o Problema, Outro Investiga</h2>
+            <p>Em duplas, o <strong>Aluno A (Usuário)</strong> aplica uma alteração simples e reversível sem contar qual foi; o <strong>Aluno B (Técnico)</strong> faz perguntas, investiga e resolve:</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Cenários de Simulação (1 a 3)</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>1. Sem som:</strong> mutar volume do navegador/mixer (<em>"Não ouço vídeos"</em>).</li>
+                        <li><strong>2. Tela gigante:</strong> alterar zoom do navegador (<em>"Sites ficaram enormes"</em>).</li>
+                        <li><strong>3. Arquivo sumido:</strong> mover um <code>.txt</code> de teste para outra pasta.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Cenários de Simulação (4 a 6)</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>4. Erro ao abrir:</strong> renomear um <code>.txt</code> de teste para <code>.jpg</code>.</li>
+                        <li><strong>5. Teclas trocadas:</strong> alternar layout do teclado (se houver outro).</li>
+                        <li><strong>6. Dados sumidos:</strong> aplicar filtro ocultando linhas no Excel.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19: Prática 06 - Diagnóstico com Informações Progressivas -->
+        <div class="slide">
+            <h2>Prática 06: Diagnóstico com Informações Progressivas</h2>
+            <p><strong>Relato do Cliente:</strong> <em>"Meu computador começou a ficar muito lento hoje durante o expediente."</em><br>Cada dupla pode escolher <strong>no máximo 4 verificações</strong> antes de apresentar sua hipótese:</p>
+            <div class="grid-3">
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-1">1. Perguntar</h3>
+                    <p style="font-size: 1rem;">Quando a lentidão começou e o que estava aberto?</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-2">2. Monitorar</h3>
+                    <p style="font-size: 1rem;">Checar uso de CPU, RAM, atividade do disco e processos ativos.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48);">
+                    <h3 class="highlight-3">3. Histórico</h3>
+                    <p style="font-size: 1rem;">Consultar espaço livre e o Monitor de Confiabilidade.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: Solução Temporária vs Definitiva e Validação -->
+        <div class="slide">
+            <h2>Balde na Goteira: Temporária vs. Definitiva</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Contorno vs. Correção da Causa</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Solução Temporária (Balde):</strong> usar outra porta USB, reiniciar o app travado ou trocar de navegador para não parar o trabalho urgente.</li>
+                        <li><strong>Solução Definitiva:</strong> investigar por que a porta falha, por que o app trava ou por que a conexão cai todo dia.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Validação Obrigatória</h3>
+                    <p style="font-size: 1.02rem;">Nunca encerre o chamado sem reproduzir a tarefa original.</p>
+                    <p style="font-size: 1.01rem; margin-top: 0.5rem; color: #fff;">Se o usuário reclamou de falha na impressão, ajuste a configuração e <strong>imprima uma página de teste</strong> para comprovar.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: Registro Técnico de Atendimento -->
+        <div class="slide">
+            <h2>Registro Técnico: Documentando a Investigação</h2>
+            <p>Registros vagos como <em>"PC consertado, reiniciei e funcionou"</em> não ajudam se o defeito voltar amanhã. Estruture o atendimento:</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Campos do Registro</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Responsável e identificação do equipamento;</li>
+                        <li>Sintoma relatado e contexto obtido;</li>
+                        <li>Hipótese inicial e verificações realizadas;</li>
+                        <li>Causa provável, ação aplicada e validação final.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Status do Atendimento</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Resolvido:</strong> causa tratada e testada com sucesso.</li>
+                        <li><strong>Solução Temporária:</strong> contorno aplicado; requer acompanhamento.</li>
+                        <li><strong>Encaminhado:</strong> exige suporte especializado ou peça.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: Limites de Atuação + Verdade, Mito ou Depende -->
+        <div class="slide">
+            <h2>Saber Quando Parar + Pensamento Crítico</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Quando Encaminhar Imediatamente?</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li>Cheiro de queimado, fumaça ou falha elétrica;</li>
+                        <li>Disco com ruídos anormais e dados críticos sem backup;</li>
+                        <li>Necessidade de desmontagem complexa ou permissão administrativa restrita;</li>
+                        <li>Suspeita de ataque ou comprometimento de segurança.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Verdade, Mito ou Depende?</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li><em>"Se o PC está lento, o processador precisa ser trocado."</em></li>
+                        <li><em>"Um programa instalado ontem é sempre o culpado pelo erro de hoje."</em></li>
+                        <li><em>"Reiniciar o computador resolve definitivamente falhas recorrentes."</em></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Encerramento -->
+        <div class="slide">
+            <h2>Síntese da Metodologia e Próxima Aula</h2>
+            <div class="card" style="border-color: var(--accent-1);">
+                <h3 class="highlight-1">Postura Profissional de Diagnóstico</h3>
+                <p style="font-size: 1.15rem; margin-top: 0.45rem; color: #fff;">Um bom operador não sai chutando soluções nem trocando peças no escuro: ele <strong>faz as perguntas certas, isola uma variável por vez, interpreta evidências e valida o resultado com segurança</strong>.</p>
+            </div>
+            <div class="card center" style="margin-top: 1.3rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <h3 class="highlight-2">Na Próxima Aula (Aula 37)</h3>
+                <p style="margin-top: 0.55rem;">Avançaremos para <strong>Instalação e Atualização de Softwares sob a ótica da Manutenção</strong>: estabilidade do sistema, recuperação de aplicativos, prevenção de conflitos e preservação de dados.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 23</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });        updateUI();
+    </script>
+</body>
+</html>

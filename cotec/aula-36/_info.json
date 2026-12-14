@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 36 — Manutenção e Segurança: Diagnóstico de Problemas",
+  "descricao": "Metodologia de diagnóstico; diferença entre sintoma, hipótese, evidência, causa e solução; isolamento de variáveis e testes seguros; falhas de hardware e inicialização; memória e armazenamento; gerenciador de tarefas, monitor de recursos, confiabilidade, conectividade e registro técnico.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 36"
+    },
+    "resumo-aula-36.pdf": {
+      "titulo": "Resumo da aula 36"
+    }
+  }
+}

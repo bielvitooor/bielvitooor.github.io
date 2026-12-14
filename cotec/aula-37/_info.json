@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 37 — Manutenção e Segurança: Instalação e Atualização de Softwares",
+  "descricao": "Ciclo de manutenção de softwares; requisitos, procedência e Controle de Conta de Usuário; Windows Update, aplicativos e drivers; reparar, redefinir e reinstalar; backup e ponto de restauração; planejamento de atualizações em etapas e inventário de softwares.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 37"
+    },
+    "resumo-aula-37.pdf": {
+      "titulo": "Resumo da aula 37"
+    }
+  }
+}

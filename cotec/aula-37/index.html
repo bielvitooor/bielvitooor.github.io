@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 37 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.4rem 4rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.7rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.1rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.85rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.45rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.22rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+        p, li { font-size: 1.12rem; line-height: 1.44; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.4rem; padding-left: 1.75rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.4rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.3rem; top: 0.5rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 0.65rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.1rem; margin-top: 0.65rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.05rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.98rem; color: #fff; }
+        th, td { padding: 0.4rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.1rem 0.4rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+        @media (max-width: 340px) {
+            html { font-size: 8.5px; }
+            .slide { padding: 1.3rem 1rem; }
+            .card { padding: 1rem; }
+            .grid-2, .grid-3 { gap: 0.8rem; }
+            h2 { margin-bottom: 0.9rem; }
+            ul, ol { margin-top: 0.7rem; }
+            li { margin-bottom: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Instalação e Atualização</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Manutenção de Softwares, Recuperação de Aplicativos e Estabilidade</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 37 / Dia 07 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1 (18h às 19h): MANUTENÇÃO E INSTALAÇÃO DE SOFTWARES
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. MANUTENÇÃO DE SOFTWARES</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Ciclo de Vida, Intervenções, Requisitos, Fontes Confiáveis e Permissões)</p>
+        </div>
+
+        <!-- Slide 3: Softwares também precisam de manutenção -->
+        <div class="slide">
+            <h2>Equipamento Limpo por Fora, Desatualizado por Dentro</h2>
+            <p><strong>Analogia dos Procedimentos da Empresa:</strong> Um escritório pode ter móveis novos e salas limpas, mas se a equipe usa formulários vencidos e regras antigas, o trabalho trava.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">O Que Envolve Manter Softwares?</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Atualizar programas e sistema operacional;</li>
+                        <li>Verificar compatibilidade e dependências;</li>
+                        <li>Recuperar aplicativos que apresentam falhas;</li>
+                        <li>Remover programas obsoletos sem perder dados.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Ciclo de Vida de um Programa</h3>
+                    <p style="font-size: 1.02rem;">Instalar é apenas o começo. O software passa por uso contínuo, correções, atualizações e avaliação até ser migrado ou desinstalado com segurança.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Instalar, Atualizar, Reparar e Reinstalar -->
+        <div class="slide">
+            <h2>A Manutenção da Residência: Cada Intervenção no Seu Lugar</h2>
+            <p>Se uma porta da casa emperra, você conserta a fechadura — não derruba a parede para reconstruir o cômodo inteiro.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 22%;">Procedimento</th><th style="width: 38%;">Analogia na Casa</th><th style="width: 40%;">Ação e Impacto no Software</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Instalar</strong></td><td>Construir um cômodo novo</td><td>Disponibiliza um programa ainda ausente.</td></tr>
+                    <tr><td><strong>Atualizar</strong></td><td>Modernizar uma instalação</td><td>Aplica versão mais recente com correções.</td></tr>
+                    <tr><td><strong>Reparar</strong></td><td>Consertar uma porta danificada</td><td>Corrige arquivos do app preservando dados.</td></tr>
+                    <tr><td><strong>Redefinir</strong></td><td>Restaurar organização original</td><td>Volta configurações ao padrão (apaga ajustes locais).</td></tr>
+                    <tr><td><strong>Reinstalar</strong></td><td>Retirar e reconstruir estrutura</td><td>Remove e instala de novo (último recurso).</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 5: Prática 01 - Requisitos e Compatibilidade -->
+        <div class="slide">
+            <h2>Prática 01: O Programa Vai Funcionar?</h2>
+            <p>Um editor de imagens exige <strong>Mínimo:</strong> 8 GB RAM, 10 GB livres, Windows 11, 4 núcleos &bull; <strong>Recomendado:</strong> 16 GB RAM, 25 GB livres, 6 núcleos.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 18%;">Equipamento</th><th style="width: 10%;">RAM</th><th style="width: 14%;">Espaço Livre</th><th style="width: 16%;">Sistema</th><th style="width: 17%;">Processador</th><th style="width: 25%;">Avaliação Técnica</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>PC A</strong></td><td>4 GB</td><td>100 GB</td><td>Windows 11</td><td>4 núcleos</td><td><em>Avaliar em dupla</em></td></tr>
+                    <tr><td><strong>PC B</strong></td><td>8 GB</td><td>40 GB</td><td>Windows 11</td><td>4 núcleos</td><td><em>Avaliar em dupla</em></td></tr>
+                    <tr><td><strong>PC C</strong></td><td>16 GB</td><td>80 GB</td><td>Windows 11</td><td>6 núcleos</td><td><em>Avaliar em dupla</em></td></tr>
+                    <tr><td><strong>PC D</strong></td><td>16 GB</td><td>5 GB</td><td>Windows 11</td><td>6 núcleos</td><td><em>Avaliar em dupla</em></td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.02rem; color: #fff;"><strong>Mudança de cenário:</strong> O PC C está ocupado no Financeiro. Se só sobrar o PC B, dá para usar? Quais limitações podem surgir?</p>
+        </div>
+
+        <!-- Slide 6: Fontes Confiáveis e Permissões (UAC) -->
+        <div class="slide">
+            <h2>Compra de Medicamentos (Fontes) e Chaves (UAC)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Procedência dos Instaladores</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Priorize:</strong> site oficial do desenvolvedor, <em>Microsoft Store</em> ou repositório autorizado pela empresa.</li>
+                        <li><strong>Evite:</strong> links recebidos em mensagens, sites agregadores desconhecidos e ativadores/cracks (risco de malware).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Controle de Conta de Usuário (UAC)</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>O aviso de elevação administrativa indica que o arquivo vai alterar áreas protegidas do Windows — <strong>não comprova</strong> que o app é seguro.</li>
+                        <li>Em PCs institucionais sem senha de administrador, nunca tente burlar a proteção; solicite ao suporte.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): ATUALIZAÇÕES DE SISTEMAS E DRIVERS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. ATUALIZAÇÕES E SUPORTE</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Vulnerabilidades, Fim de Suporte, Windows Update, Aplicativos e Drivers)</p>
+        </div>
+
+        <!-- Slide 8: Por que atualizar e Vulnerabilidades -->
+        <div class="slide">
+            <h2>A Fechadura com Defeito: Por Que Atualizar?</h2>
+            <p><strong>Analogia:</strong> Uma porta pode abrir e fechar perfeitamente, mas ter uma falha de fabricação na fechadura descoberta pelo fabricante. Funcionamento aparente não garante segurança.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Finalidades das Atualizações</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Segurança:</strong> corrige <em>vulnerabilidades</em> exploráveis por ataques;</li>
+                        <li><strong>Correção de erros:</strong> elimina travamentos conhecidos;</li>
+                        <li><strong>Compatibilidade e desempenho:</strong> adapta a novos sistemas e melhora estabilidade;</li>
+                        <li><strong>Funcionalidades:</strong> adiciona novos recursos.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Edições de Livro e Fim de Suporte</h3>
+                    <p style="font-size: 1.01rem;">Um carro que saiu de linha continua andando, mas fica sem peças e assistência.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Quando um software atinge o <strong>fim de suporte</strong>, ele não para de abrir na hora, mas deixa de receber correções de segurança e perde compatibilidade.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Windows Update e Prática 02 -->
+        <div class="slide">
+            <h2>Windows Update e Prática 02 (Reforma na Loja)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Etapas e Reinicialização</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Baixar a atualização não conclui o processo — arquivos em uso exigem <strong>reinicialização</strong> (como fechar a loja para reformar o piso).</li>
+                        <li><strong>Nunca desligue</strong> o computador durante a aplicação de atualizações para não corromper o sistema.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Prática 02: Auditoria do Windows Update</h3>
+                    <p style="font-size: 1.01rem;">Abram <code>Configurações &gt; Windows Update</code> (sem iniciar instalações nem reiniciar) e observem:</p>
+                    <ul style="font-size: 0.99rem; margin-top: 0.4rem;">
+                        <li>Estado atual e existência de reinicialização pendente;</li>
+                        <li>Datas registradas no <strong>Histórico de atualizações</strong>;</li>
+                        <li>Configurações de <em>Horário ativo</em>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Atualização de Aplicativos e Drivers -->
+        <div class="slide">
+            <h2>Lojas de um Shopping: Aplicativos e Drivers</h2>
+            <p><strong>Analogia:</strong> A administração do shopping cuida da iluminação e corredores (<em>Windows Update</em>), mas cada loja cuida do seu próprio estoque e vitrine (<em>atualizadores próprios</em>).</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Mecanismos Independentes</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li><strong>Navegadores (Chrome/Edge):</strong> atualizam pelo próprio menu <em>Ajuda &gt; Sobre</em>.</li>
+                        <li><strong>Apps da Loja:</strong> atualizam pela <em>Microsoft Store</em>.</li>
+                        <li><strong>Programas desktop:</strong> atualizador interno ou site oficial.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Cuidados com Drivers (Reversão)</h3>
+                    <p style="font-size: 1.01rem;">Não atualize drivers aleatoriamente se o hardware funciona bem.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Se o som parar logo após atualizar um driver, consulte <code>devmgmt.msc &gt; Propriedades &gt; Driver</code> para verificar a opção <strong>Reverter Driver</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): FALHAS, RECUPERAÇÃO E BACKUP
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. RECUPERAÇÃO E PROTEÇÃO</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(Erros de Instalação, Reparar vs. Redefinir, Backup e Restauração)</p>
+        </div>
+
+        <!-- Slide 12: Prática 03 - Falhas de Instalação -->
+        <div class="slide">
+            <h2>Prática 03: Entrega Não Concluída (Mensagens de Erro)</h2>
+            <p>Analisem as 4 mensagens abaixo, identifiquem a causa e definam o procedimento seguro antes de agir:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 34%;">Mensagem Apresentada</th><th style="width: 34%;">Contexto do Computador</th><th style="width: 32%;">Encaminhamento Técnico</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>"Espaço insuficiente (precisa 6 GB)"</strong></td><td>Disco possui 2 GB livres no momento</td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><strong>"Permissão necessária para instalar"</strong></td><td>PC da empresa com conta padrão</td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><strong>"Incompatível com esta versão"</strong></td><td>Programa exige edição mais recente</td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><strong>"Arquivo de instalação inválido"</strong></td><td>Download caiu no meio da transferência</td><td><em>Analisar em dupla</em></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 13: Reparar, Redefinir ou Reinstalar -->
+        <div class="slide">
+            <h2>Consertando a Gaveta: Reparar, Redefinir ou Reinstalar?</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Opções Avançadas no Windows</h3>
+                    <p style="font-size: 1rem;">Em <code>Configurações &gt; Aplicativos &gt; Aplicativos instalados &gt; Opções avançadas</code> (em apps compatíveis):</p>
+                    <ul style="font-size: 0.99rem; margin-top: 0.4rem;">
+                        <li><strong>Reparar:</strong> tenta corrigir o programa preservando os dados.</li>
+                        <li><strong>Redefinir:</strong> limpa configurações e dados locais do app.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Escala Progressiva e Cuidado</h3>
+                    <p style="font-size: 1.01rem;">Siga sempre a ordem de menor impacto: <code>1. Investigar &rarr; 2. Salvar dados &rarr; 3. Reiniciar app &rarr; 4. Reparar &rarr; 5. Redefinir/Reinstalar</code>.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Reinstalar um sistema sem anotar configurações de rede ou impressora deixa o trabalho incompleto.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Backup vs Ponto de Restauração + Prática 04 -->
+        <div class="slide">
+            <h2>Máquina do Tempo vs. Cópia de Documentos</h2>
+            <table>
+                <thead>
+                    <tr><th style="width: 28%;">Critério</th><th style="width: 36%;">Backup</th><th style="width: 36%;">Ponto de Restauração</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Finalidade</strong></td><td>Preservar arquivos e dados do usuário</td><td>Retornar sistema, drivers e registros a data anterior</td></tr>
+                    <tr><td><strong>Documentos pessoais</strong></td><td><strong>Protegidos</strong> (quando incluídos)</td><td>Não substitui cópia de segurança dos arquivos</td></tr>
+                    <tr><td><strong>Falha física do disco</strong></td><td>Protege se estiver em mídia/nuvem externa</td><td>Não protege (fica no mesmo disco do Windows)</td></tr>
+                </tbody>
+            </table>
+            <div class="card" style="margin-top: 0.65rem; background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                <p style="font-size: 1rem;"><strong>Prática 04:</strong> Criem <code>Aula_07_Manutencao</code> com as subpastas <code>Documentos_Originais</code> e <code>Copia_de_Seguranca</code>. Copiem 2 arquivos <code>.txt</code>, alterem os originais e discutam por que manter ambas as pastas no mesmo SSD ainda não é um backup completo.</p>
+            </div>
+        </div>
+
+        <!-- Slide 15: Opções de Recuperação do Windows -->
+        <div class="slide">
+            <h2>Escala de Recuperação do Sistema Operacional</h2>
+            <p><strong>Analogia:</strong> Corrigir uma infiltração pontual é diferente de reformar o escritório ou reconstruir o prédio inteiro.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Diagnóstico e Retorno</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Modo de Segurança:</strong> inicia o Windows com equipe reduzida (drivers/serviços básicos) para isolar falhas.</li>
+                        <li><strong>Desinstalar atualização / Restauração do sistema:</strong> desfaz mudanças recentes problemáticas.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Redefinir vs. Formatar</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Redefinir o PC:</strong> reinstala o Windows com opção de manter ou remover arquivos pessoais.</li>
+                        <li><strong>Formatar e Reinstalar:</strong> prepara a partição do zero e apaga todos os dados — exige backup prévio obrigatório.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): PLANEJAMENTO E PRÁTICA CORPORATIVA
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. PLANEJAMENTO CORPORATIVO</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Atualização em Etapas, Inventário, Priorização e Decisão Técnica)</p>
+        </div>
+
+        <!-- Slide 17: Atualização em Etapas -->
+        <div class="slide">
+            <h2>Nova Receita na Padaria: Atualização em Etapas</h2>
+            <p>Se uma padaria muda a receita do pão francês e assa toda a fornada do dia de uma vez, um erro paralisa as vendas.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Atualização Simultânea (15 PCs)</h3>
+                    <p style="font-size: 1.02rem;">Atualizar todos os computadores juntos pode travar toda a empresa se a nova versão tiver falha de impressão ou compatibilidade.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Atualização Piloto / Em Etapas</h3>
+                    <p style="font-size: 1.02rem;">Atualize primeiro <strong>1 ou 2 máquinas piloto</strong>, valide as rotinas críticas (impressão, sistemas, arquivos) e só depois libere para os demais setores.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Prática 05 - Inventário de Softwares -->
+        <div class="slide">
+            <h2>Prática 05: Inventário de Softwares (Controle de Estoque)</h2>
+            <p>Abram <code>Configurações &gt; Aplicativos &gt; Aplicativos instalados</code>, selecionem 5 programas conhecidos e montem uma tabela no <strong>Excel</strong>:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 18%;">Software</th><th style="width: 20%;">Finalidade</th><th style="width: 16%;">Versão Instalada</th><th style="width: 28%;">Mecanismo de Atualização</th><th style="width: 18%;">Situação</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Ex: Navegador</td><td>Navegação Web</td><td><em>Consultar</em></td><td>Atualizador próprio</td><td><em>Verificar</em></td></tr>
+                    <tr><td>Ex: Editor de Textos</td><td>Documentos</td><td><em>Consultar</em></td><td>Suíte / Loja</td><td><em>Verificar</em></td></tr>
+                    <tr><td>+ 3 aplicativos</td><td><em>Preencher</em></td><td><em>Consultar</em></td><td><em>Identificar</em></td><td><em>Verificar</em></td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.01rem; color: #fff;"><strong>Investigação:</strong> Escolham 1 programa da lista e localizem a página oficial do desenvolvedor para conferir como as atualizações são divulgadas.</p>
+        </div>
+
+        <!-- Slide 19: Prática 06 - Planejamento com Tempo Limitado -->
+        <div class="slide">
+            <h2>Prática 06: Atualizando a Empresa em 120 Minutos</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Chamados Pendentes (Só 2h Disponíveis)</h3>
+                    <ul style="font-size: 0.96rem; line-height: 1.52;">
+                        <li><strong>PC 01 (Recepção):</strong> falha crítica de segurança no navegador (20 min).</li>
+                        <li><strong>PC 02 (Financeiro):</strong> atualizar sistema sem backup recente (40 min).</li>
+                        <li><strong>PC 03 (Estoque):</strong> app de controle travando ao abrir (35 min).</li>
+                        <li><strong>PC 04 (Diretoria):</strong> Windows aguarda reinicialização (15 min).</li>
+                        <li><strong>PC 05 (Atendimento):</strong> pedido de instalar app pessoal (10 min).</li>
+                        <li><strong>PC 06 (Adm):</strong> melhoria opcional no editor de texto (20 min).</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Decisão e Imprevisto</h3>
+                    <ol style="font-size: 1.01rem; line-height: 1.6;">
+                        <li>Selecionem quais intervenções cabem nas 2 horas priorizando <strong>segurança, backup e operação</strong>.</li>
+                        <li><strong>Imprevisto:</strong> A recepção (PC 01) não pode parar pelos próximos 40 minutos devido a fila de clientes. Como reorganizar o cronograma?</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: Encerramento -->
+        <div class="slide">
+            <h2>Síntese da Aula e Próximo Encontro</h2>
+            <div class="card" style="border-color: var(--accent-1);">
+                <h3 class="highlight-1">O Ciclo Profissional da Manutenção de Softwares</h3>
+                <p style="font-size: 1.12rem; margin-top: 0.45rem; color: #fff;"><code>1. Inventariar &rarr; 2. Validar Requisitos &amp; Fonte &rarr; 3. Fazer Backup &rarr; 4. Testar em Etapas &rarr; 5. Reparar Antes de Reinstalar &rarr; 6. Validar</code></p>
+            </div>
+            <div class="card center" style="margin-top: 1.3rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <h3 class="highlight-2">Na Próxima Aula (Aula 38)</h3>
+                <p style="margin-top: 0.55rem;">Entraremos na reta final focada em <strong>Segurança Digital</strong>: tipos de malwares, funcionamento de antivírus, quarentena, firewall, falsos positivos e prevenção de ameaças.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 20</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });        updateUI();
+    </script>
+</body>
+</html>
