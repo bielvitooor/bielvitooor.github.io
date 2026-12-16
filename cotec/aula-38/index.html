@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 38 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.4rem 4rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.7rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.1rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.85rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.45rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.22rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+        p, li { font-size: 1.12rem; line-height: 1.44; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.4rem; padding-left: 1.75rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.4rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.3rem; top: 0.5rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 0.65rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.1rem; margin-top: 0.65rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.05rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.98rem; color: #fff; }
+        th, td { padding: 0.4rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.1rem 0.4rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+        @media (max-width: 340px) {
+            html { font-size: 8.5px; }
+            .slide { padding: 1.3rem 1rem; }
+            .card { padding: 1rem; }
+            .grid-2, .grid-3 { gap: 0.8rem; }
+            h2 { margin-bottom: 0.9rem; }
+            ul, ol { margin-top: 0.7rem; }
+            li { margin-bottom: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Sistemas de Proteção Digital</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Ameaças, Antivírus, Firewall, Proteção em Camadas e Resposta Inicial</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 38 / Dia 08 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1 (18h às 19h): AMEAÇAS E FUNDAMENTOS DA PROTEÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. AMEAÇAS E PROTEÇÃO DIGITAL</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Ameaça vs. Vulnerabilidade, Categorias de Malware, Contaminação e Sinais)</p>
+        </div>
+
+        <!-- Slide 3: Segurança do Condomínio e Conceitos -->
+        <div class="slide">
+            <h2>A Segurança de uma Residência e a Janela Aberta</h2>
+            <p><strong>Analogia:</strong> De nada adianta ter portão blindado, câmeras e alarme se um morador abre a porta para um desconhecido ou deixa a janela aberta durante uma tempestade.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 22%;">Conceito</th><th style="width: 38%;">Analogia da Tempestade</th><th style="width: 40%;">Equivalente no Computador</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Ameaça</strong></td><td>A tempestade se aproximando</td><td>Um software malicioso ou golpe digital</td></tr>
+                    <tr><td><strong>Vulnerabilidade</strong></td><td>A janela esquecida aberta</td><td>Programa desatualizado com falha conhecida</td></tr>
+                    <tr><td><strong>Risco</strong></td><td>Possibilidade de molhar os móveis</td><td>Chance e impacto de perder arquivos</td></tr>
+                    <tr><td><strong>Incidente</strong></td><td>A água entrou e danificou a sala</td><td>Arquivos alterados ou bloqueados</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 4: Categorias de Malware -->
+        <div class="slide">
+            <h2>Malware: Nem Todo Programa Malicioso é um Vírus</h2>
+            <p><strong>Malware</strong> é o termo geral para programas criados para causar danos, espionar ou invadir. Uma mesma ameaça pode combinar mais de uma característica:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 22%;">Categoria</th><th style="width: 36%;">Analogia Cotidiana</th><th style="width: 42%;">Comportamento no Sistema</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Vírus</strong></td><td>Folha contaminada que passa sujeira</td><td>Infecta arquivos e se espalha ao serem executados</td></tr>
+                    <tr><td><strong>Worm</strong></td><td>Doença que se propaga pelo ar</td><td>Espalha-se sozinho pela rede explorando falhas</td></tr>
+                    <tr><td><strong>Trojan</strong></td><td>Presente falso (Cavalo de Troia)</td><td>Disfarça-se de programa legítimo para abrir portas</td></tr>
+                    <tr><td><strong>Spyware / Keylogger</strong></td><td>Câmera oculta / anotando o teclado</td><td>Espiona atividades e captura senhas digitadas</td></tr>
+                    <tr><td><strong>Ransomware</strong></td><td>Trocar as fechaduras e pedir resgate</td><td>Bloqueia ou criptografa arquivos exigindo pagamento</td></tr>
+                    <tr><td><strong>Adware</strong></td><td>Panfletos invasivos na frente do rosto</td><td>Exibe propagandas indesejadas e altera navegador</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 5: Como o PC é contaminado + Prática 01 -->
+        <div class="slide">
+            <h2>Entradas do Estabelecimento + Prática 01</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Principais Portas de Entrada</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Ativadores/cracks e programas de sites desconhecidos;</li>
+                        <li>Anexos inesperados e extensões suspeitas no navegador;</li>
+                        <li>Pendrives desconhecidos e sistemas sem atualização;</li>
+                        <li><strong>Atenção:</strong> baixar (download) e executar são ações distintas, mas alguns arquivos exploram falhas já na abertura.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 01: A Cadeia de Acontecimentos</h3>
+                    <p style="font-size: 0.99rem;">Um funcionário baixou um "otimizador grátis" de um site desconhecido, clicou em <em>Sim</em> no UAC sem ler, o navegador começou a abrir anúncios e ele continuou acessando o sistema financeiro.</p>
+                    <p style="font-size: 0.99rem; margin-top: 0.45rem; color: #fff;"><strong>Em grupo:</strong> apontem os 4 momentos em que o risco poderia ter sido interrompido.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Sinais de Comprometimento vs Sintomas Genéricos -->
+        <div class="slide">
+            <h2>Sinais de Invasão: Suspeita, Evidência ou Conclusão?</h2>
+            <p>Encontrar objetos fora do lugar justifica investigar, mas não prova quem entrou. <strong>Computador lento não significa automaticamente vírus</strong> (pode ser RAM, SSD ou atualização).</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 48%;">Situação Observada no Computador</th><th style="width: 52%;">Interpretação Técnica</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Computador ficou lento ao abrir muitas abas</td><td>Sintoma genérico — investigar consumo de recursos primeiro</td></tr>
+                    <tr><td>Propagandas surgiram logo após instalar extensão desconhecida</td><td>Evidência forte — investigar e remover a extensão/programa</td></tr>
+                    <tr><td>Configurações de segurança desativadas sem autorização</td><td>Sinal crítico — exige investigação imediata de incidente</td></tr>
+                    <tr><td>Antivírus exibiu alerta de arquivo suspeito</td><td>Detecção relevante — analisar e manter contenção</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): FUNCIONAMENTO DOS ANTIVÍRUS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. ANTIVÍRUS E PROTEÇÃO</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Detecção, Tempo Real, Tipos de Varredura, Quarentena e Falsos Positivos)</p>
+        </div>
+
+        <!-- Slide 8: Como o Antivírus Identifica Ameaças -->
+        <div class="slide">
+            <h2>Segurança de Aeroporto: Como o Antivírus Detecta?</h2>
+            <p><strong>Analogia:</strong> A inspeção de bagagens busca itens perigosos sem impedir o transporte legítimo. Para isso, combina três métodos complementares:</p>
+            <div class="grid-3">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">1. Assinaturas</h3>
+                    <p style="font-size: 1.01rem;">Lista de procurados: compara o arquivo com características de ameaças já catalogadas (exige atualizações frequentes).</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">2. Análise Heurística</h3>
+                    <p style="font-size: 1.01rem;">Identifica estruturas suspeitas ou camufladas mesmo em ameaças novas ainda ausentes na lista tradicional.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">3. Comportamento</h3>
+                    <p style="font-size: 1.01rem;">Vigias no salão: observa ações em execução (ex: programa tentando criptografar dezenas de arquivos de repente).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Tempo Real e Tipos de Verificação -->
+        <div class="slide">
+            <h2>Vigia Permanente vs. Inspeção Programada</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Proteção em Tempo Real</h3>
+                    <p style="font-size: 1.02rem;">Atua continuamente enquanto você usa o PC, analisando arquivos baixados, abertos ou executados no momento da ação.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Verificações Sob Demanda</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li><strong>Rápida:</strong> áreas mais visadas do sistema (rotina).</li>
+                        <li><strong>Completa:</strong> varre todo o armazenamento (demora mais).</li>
+                        <li><strong>Personalizada:</strong> analisa uma pasta ou pendrive específico.</li>
+                        <li><strong>Offline:</strong> reinicia o PC para remover ameaças persistentes fora do Windows ativo.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Quarentena e Falsos Positivos -->
+        <div class="slide">
+            <h2>Quarentena e o Alarme Disparado pelo Gato</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Encomenda Retida (Quarentena)</h3>
+                    <p style="font-size: 1.01rem;">A <strong>quarentena</strong> isola o arquivo suspeito em área segura onde ele não pode ser executado nem causar danos.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;"><strong>Cuidado:</strong> restaurar um arquivo da quarentena sem confirmar sua origem devolve o risco ao sistema.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Falso Positivo vs. Falso Negativo</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Falso Positivo:</strong> alarme dispara porque o gato passou na sala (arquivo legítimo bloqueado por engano).</li>
+                        <li><strong>Falso Negativo:</strong> ameaça real passa sem ser detectada (por isso nenhum antivírus garante proteção total sozinho).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Prática 02 - Investigando a Segurança do Windows -->
+        <div class="slide">
+            <h2>Prática 02: Explorando a Segurança do Windows</h2>
+            <p>Pesquisem <strong>Segurança do Windows</strong> no Menu Iniciar e inspecionem o painel (sem desativar proteções nem baixar arquivos suspeitos):</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">1. Diagnóstico do Estado Atual</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Acessem <strong>Proteção contra vírus e ameaças</strong> e identifiquem qual antivírus gerencia o PC;</li>
+                        <li>Consultem a data da última verificação, atualizações de definição e o <strong>Histórico de proteção</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">2. Verificação Personalizada Segura</h3>
+                    <p style="font-size: 1rem;">Criem a pasta <code>Aula_08_Seguranca</code> com dois arquivos de texto comuns (<code>Documento.txt</code> e <code>Relatorio.txt</code>) e executem uma <strong>verificação personalizada</strong> apenas nessa pasta.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): FIREWALL E PROTEÇÃO EM CAMADAS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. FIREWALL E CAMADAS</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(Controle de Tráfego, Portaria vs. Inspetor, Perfis de Rede e Castelo)</p>
+        </div>
+
+        <!-- Slide 13: Firewall vs Antivírus -->
+        <div class="slide">
+            <h2>A Portaria do Condomínio vs. Inspetor de Bagagens</h2>
+            <p>Um visitante autorizado na portaria pode carregar algo proibido na mochila. Por isso, <strong>Firewall e Antivírus têm funções diferentes e complementares</strong>:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 24%;">Critério</th><th style="width: 38%;">Firewall (Portaria)</th><th style="width: 38%;">Antivírus (Inspetor)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>O que controla?</strong></td><td>Tráfego e conexões de rede (entrada/saída)</td><td>Arquivos, downloads e comportamento de apps</td></tr>
+                    <tr><td><strong>Como decide?</strong></td><td>Regras de permissão por programa, endereço e porta</td><td>Assinaturas, heurística e monitoramento ativo</td></tr>
+                    <tr><td><strong>Limitação</strong></td><td>Não analisa se um PDF baixado pelo navegador tem vírus</td><td>Não bloqueia sozinho acessos indevidos na rede</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 14: Regras, Portas e Perfis de Rede + Prática 03 -->
+        <div class="slide">
+            <h2>Regras de Rede, Perfis e Prática 03</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Departamentos e Perfis do Windows</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li><strong>Portas de comunicação:</strong> identificam qual serviço conversa na rede (como ramais de setores em um prédio).</li>
+                        <li><strong>Regras de Entrada vs. Saída:</strong> controlam quem tenta acessar seu PC e quais apps podem enviar dados para fora.</li>
+                        <li><strong>Perfil Público vs. Privado:</strong> rede pública (aeroporto/café) aplica bloqueios mais rígidos que rede privada/domínio.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Prática 03: Você é o Firewall</h3>
+                    <p style="font-size: 0.99rem;">Consultem <code>Segurança do Windows &gt; Firewall e proteção de rede</code> para ver o perfil ativo. Depois decidam (<em>Permitir, Bloquear ou Investigar</em>):</p>
+                    <ul style="font-size: 0.98rem; margin-top: 0.4rem;">
+                        <li>Navegador acessando site oficial solicitado;</li>
+                        <li>Conexão externa desconhecida tentando entrar em rede pública;</li>
+                        <li>Calculadora tentando enviar dados pela internet.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Proteção em Múltiplas Camadas (Castelo) -->
+        <div class="slide">
+            <h2>O Castelo Protegido: Defesa em Múltiplas Camadas</h2>
+            <p>Se uma barreira falhar, outras linhas de defesa contêm o ataque. Nenhuma ferramenta isolada sustenta a segurança sozinha:</p>
+            <div class="grid-3">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">1. Perímetro e Rede</h3>
+                    <p style="font-size: 1rem;">Firewall ativo e filtro <em>SmartScreen</em> bloqueando sites e downloads maliciosos conhecidos.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">2. Sistema e Acesso</h3>
+                    <p style="font-size: 1rem;">Atualizações em dia (fechando vulnerabilidades), contas padrão e UAC ativo.</p>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">3. Dados e Usuário</h3>
+                    <p style="font-size: 1rem;">Antivírus ativo, postura crítica do usuário e <strong>backup independente</strong> para recuperação.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): RESPOSTA A INCIDENTES E PRIORIZAÇÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. RESPOSTA A INCIDENTES</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Contenção de Vazamento, Alertas Reais, Priorização de Riscos e Revisão)</p>
+        </div>
+
+        <!-- Slide 17: Resposta a Incidentes e Condutas Proibidas -->
+        <div class="slide">
+            <h2>Vazamento de Água: Como Agir Diante de Suspeita</h2>
+            <p><strong>Analogia:</strong> Antes de enxugar o chão ou reformar a parede, feche o registro para conter o vazamento e impedir que atinja outros apartamentos.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Sequência Segura de Resposta</h3>
+                    <ol style="font-size: 0.99rem; line-height: 1.54;">
+                        <li><strong>Reconhecer:</strong> anotar mensagens e sintomas observados.</li>
+                        <li><strong>Interromper:</strong> parar de digitar senhas ou abrir sistemas.</li>
+                        <li><strong>Conter:</strong> isolar da rede (desconectar Wi-Fi/cabo) se houver indício ativo.</li>
+                        <li><strong>Comunicar e Registrar:</strong> acionar suporte autorizado e documentar.</li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">O Que Nunca Fazer (Ransomware)</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li>Ignorar alertas ou desativar o antivírus para rodar arquivo suspeito;</li>
+                        <li>Conectar HD externo/pendrive de backup em PC suspeito de ransomware (contamina o backup);</li>
+                        <li>Formatar por conta própria apagando evidências sem avisar o responsável.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Prática 04 e 05 - Alertas e Segurança da Empresa -->
+        <div class="slide">
+            <h2>Prática 04 e 05: Alertas e Prioridades da Empresa</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Prática 04: Explicando o Alerta</h3>
+                    <p style="font-size: 0.99rem;">O Defender bloqueou <code>Instalador_Desconhecido.exe</code> na pasta Downloads (colocado em quarentena). Como explicar ao usuário em linguagem simples por que não restaurar agora?</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--alert);">
+                    <h3 class="alert">Prática 05: Classifique a Urgência</h3>
+                    <ul style="font-size: 0.96rem; line-height: 1.5;">
+                        <li><strong>PC 01:</strong> Antivírus e Windows OK, mas sem backup.</li>
+                        <li><strong>PC 02:</strong> Alerta de arquivo desconhecido em quarentena.</li>
+                        <li><strong>PC 03:</strong> Atualizações de segurança pendentes.</li>
+                        <li><strong>PC 04:</strong> Arquivos bloqueados com pedido de resgate (<em>e acesso a pasta compartilhada da empresa!</em>).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19: Encerramento -->
+        <div class="slide">
+            <h2>Síntese da Proteção Digital e Próxima Aula</h2>
+            <div class="card" style="border-color: var(--accent-1);">
+                <h3 class="highlight-1">Princípio Fundamental da Segurança</h3>
+                <p style="font-size: 1.15rem; margin-top: 0.45rem; color: #fff;">O antivírus não substitui o firewall, o firewall não substitui as atualizações, e <strong>nenhuma ferramenta substitui o comportamento atento do usuário</strong>.</p>
+            </div>
+            <div class="card center" style="margin-top: 1.3rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <h3 class="highlight-2">Na Próxima Aula (Aula 39)</h3>
+                <p style="margin-top: 0.55rem;">Avançaremos para <strong>Gerenciamento de Senhas e Autenticação em Dois Fatores (2FA)</strong>: proteção de credenciais, gerenciadores de senhas, biometria e recuperação segura de contas.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 19</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });        updateUI();
+    </script>
+</body>
+</html>

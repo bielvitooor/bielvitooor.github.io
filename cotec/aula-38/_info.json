@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 38 — Manutenção e Segurança: Sistemas de Proteção Digital",
+  "descricao": "Ameaça, vulnerabilidade, risco e incidente; categorias de malware; métodos de detecção do antivírus, verificações, quarentena e falsos positivos; firewall, perfis de rede e defesa em múltiplas camadas; resposta a incidentes e prioridades.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 38"
+    },
+    "resumo-aula-38.pdf": {
+      "titulo": "Resumo da aula 38"
+    }
+  }
+}
