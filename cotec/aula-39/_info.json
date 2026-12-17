@@ -1,0 +1,12 @@
+{
+  "titulo": "Aula 39 — Manutenção e Segurança: Senhas e Autenticação (2FA)",
+  "descricao": "Segurança da informação e controle de acesso; confidencialidade, integridade e disponibilidade; identificação, autenticação, autorização e menor privilégio; senhas fortes, hash, vazamentos e gerenciadores; fatores de autenticação, biometria, passkeys, sessões e recuperação de contas.",
+  "arquivos": {
+    "index.html": {
+      "titulo": "Slide da aula 39"
+    },
+    "resumo-aula-39.pdf": {
+      "titulo": "Resumo da aula 39"
+    }
+  }
+}

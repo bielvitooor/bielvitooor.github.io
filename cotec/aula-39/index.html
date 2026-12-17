@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 39 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.4rem 4rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.7rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.1rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.85rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.45rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.22rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+        p, li { font-size: 1.12rem; line-height: 1.44; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.4rem; padding-left: 1.75rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.4rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.3rem; top: 0.5rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 0.65rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.1rem; margin-top: 0.65rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.05rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.98rem; color: #fff; }
+        th, td { padding: 0.4rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.1rem 0.4rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+        @media (max-width: 340px) {
+            html { font-size: 8.5px; }
+            .slide { padding: 1.3rem 1rem; }
+            .card { padding: 1rem; }
+            .grid-2, .grid-3 { gap: 0.8rem; }
+            h2 { margin-bottom: 0.9rem; }
+            ul, ol { margin-top: 0.7rem; }
+            li { margin-bottom: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.9rem;">Senhas e Autenticação (2FA)</h1>
+            <p class="center" style="font-size: 1.75rem; color: var(--accent-1);">Identidade Digital, Credenciais Seguras, Fatores de Acesso e Proteção de Contas</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 39 / Dia 09 de 10)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1 (18h às 19h): FUNDAMENTOS E CONTROLE DE ACESSO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. IDENTIDADE E ACESSO</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Confidencialidade, Integridade, Disponibilidade e Permissões)</p>
+        </div>
+
+        <!-- Slide 3: Segurança da Informação (Prontuário do Hospital) -->
+        <div class="slide">
+            <h2>Os 3 Princípios (Prontuário de um Hospital)</h2>
+            <p>Um computador pode ter antivírus e firewall ativos, mas ainda sofrer violações se as <strong>contas e permissões</strong> forem mal gerenciadas.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 22%;">Princípio</th><th style="width: 38%;">No Prontuário Médico</th><th style="width: 40%;">No Sistema da Empresa</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Confidencialidade</strong></td><td>Apenas médicos autorizados podem ler</td><td>Só o Financeiro consulta os salários</td></tr>
+                    <tr><td><strong>Integridade</strong></td><td>O registro não pode ser alterado sem aval</td><td>Valores de vendas não mudam indevidamente</td></tr>
+                    <tr><td><strong>Disponibilidade</strong></td><td>Precisa estar acessível na emergência</td><td>Sistema de atendimento online no expediente</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 4: Identificação, Autenticação e Autorização -->
+        <div class="slide">
+            <h2>A Portaria da Empresa: Quem é Você e Onde Pode Ir?</h2>
+            <div class="grid-3">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">1. Identificação</h3>
+                    <p style="font-size: 1.02rem;">Informar o nome na portaria: <em>e-mail, usuário ou matrícula</em>. Apenas indica qual conta quer acessar.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">2. Autenticação</h3>
+                    <p style="font-size: 1.02rem;">Apresentar um documento que prove sua identidade: <em>senha, biometria, código ou chave física</em>.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">3. Autorização</h3>
+                    <p style="font-size: 1.02rem;">Receber acesso apenas às salas permitidas para seu cargo (o que você pode ver ou alterar).</p>
+                </div>
+            </div>
+            <p style="margin-top: 0.7rem; font-size: 1.02rem; color: #fff;"><strong>Caso real:</strong> Se um vendedor entra no sistema mas não consegue excluir notas financeiras, a senha não está quebrada — é uma regra de <em>autorização</em>.</p>
+        </div>
+
+        <!-- Slide 5: Menor Privilégio e Prática 01 -->
+        <div class="slide">
+            <h2>Menor Privilégio (Chaveiro) + Prática 01</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Chaveiro do Funcionário</h3>
+                    <p style="font-size: 1.01rem;">Quem trabalha apenas na recepção não precisa das chaves da diretoria nem do financeiro. Conceda <strong>apenas as permissões essenciais</strong> ao cargo.</p>
+                    <p style="font-size: 0.99rem; margin-top: 0.45rem; color: #fff;">Se o funcionário mudar de setor ou sair da empresa, as permissões antigas devem ser revisadas imediatamente.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 01: Você Administra os Acessos</h3>
+                    <p style="font-size: 0.99rem;">Para uma <strong>Recepcionista</strong> que consulta produtos e registra vendas, quais acessos liberar?</p>
+                    <ul style="font-size: 0.96rem; margin-top: 0.35rem;">
+                        <li>Consultar produtos • Registrar vendas</li>
+                        <li>Alterar estoque • Consultar salários</li>
+                        <li>Aprovar reembolsos • Gerenciar usuários</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Contas Individuais vs Compartilhadas -->
+        <div class="slide">
+            <h2>Contas Individuais vs. Mesmo Carimbo na Mesa</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Conta Compartilhada (Mesmo Carimbo)</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Todos usam a mesma senha e usuário;</li>
+                        <li>Se um valor for apagado, ninguém sabe quem fez;</li>
+                        <li>Se um funcionário sai, é preciso trocar a senha para toda a equipe.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Conta Individual (Rastreabilidade)</h3>
+                    <ul style="font-size: 1.01rem;">
+                        <li>Cada ação fica registrada com horário e usuário específico;</li>
+                        <li>Permite revogar um acesso individual sem afetar os colegas;</li>
+                        <li><strong>Atenção:</strong> emprestar sua senha transfere a responsabilidade dos atos para a sua identidade.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): SENHAS SEGURAS E GERENCIADORES
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. SENHAS E CREDENCIAIS</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Hash, Comprimento vs. Previsibilidade, Reutilização e Gerenciadores)</p>
+        </div>
+
+        <!-- Slide 8: Como sistemas verificam senhas e como vazam -->
+        <div class="slide">
+            <h2>Impressão Digital (Hash) e Riscos das Senhas</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Por Que o Site Não Deveria Ler Sua Senha?</h3>
+                    <p style="font-size: 1.01rem;">Sistemas bem feitos não guardam a senha em texto legível — guardam uma representação chamada <strong>hash</strong> (como uma impressão digital) apenas para comparação no login.</p>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Formas Comuns de Comprometimento</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li>Adivinhação (nomes, datas, padrões de teclado);</li>
+                        <li>Tentativas automatizadas e vazamento de dados;</li>
+                        <li>Reutilização em vários serviços;</li>
+                        <li>Engano do usuário (<em>phishing</em>) ou <em>keylogger</em>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Cadeado de Combinação (Comprimento vs Previsibilidade) -->
+        <div class="slide">
+            <h2>O Cadeado de Combinação: Comprimento e Aleatoriedade</h2>
+            <p>Cada caractere extra <strong>multiplica</strong> o total de combinações. Por isso, comprimento e imprevisibilidade pesam mais do que apenas trocar uma letra por símbolo.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 28%;">Cadeado (Dígitos 0–9)</th><th style="width: 32%;">Combinações Possíveis</th><th style="width: 40%;">Observação Prática</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>2 dígitos</strong></td><td>100</td><td>Descoberto em segundos</td></tr>
+                    <tr><td><strong>4 dígitos</strong></td><td>10.000</td><td>Muito curto para contas online</td></tr>
+                    <tr><td><strong>6 dígitos</strong></td><td>1.000.000</td><td>Vulnerável a ataques automatizados</td></tr>
+                    <tr><td><strong>8 dígitos</strong></td><td>100.000.000</td><td>Se for <code>12345678</code>, ainda é fraca</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.01rem; color: #fff;"><strong>Frase-senha:</strong> unir palavras aleatórias sem relação (ex: <code>Cacto-Telhado-Nuvem-Farol</code>) cria senhas longas (15+ caracteres) e fáceis de lembrar.</p>
+        </div>
+
+        <!-- Slide 10: Prática 02 - Julgamento das Senhas -->
+        <div class="slide">
+            <h2>Prática 02: O Julgamento das Senhas Fictícias</h2>
+            <p>Em duplas, avaliem o que torna cada exemplo abaixo <strong>vulnerável ou mais resistente</strong> (<em>nenhum deve ser usado como senha real</em>):</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 34%;">Exemplo Fictício</th><th style="width: 66%;">Análise Técnica (Previsibilidade / Comprimento / Padrão)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>12345678</code></td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><code>Gabriel2026</code></td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><code>Senha@123</code></td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><code>FutebolFutebol</code></td><td><em>Analisar em dupla</em></td></tr>
+                    <tr><td><code>Manga!Janela7Rio</code></td><td><em>Analisar em dupla</em></td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1rem; color: #fff;"><strong>Diretriz atual (NIST):</strong> priorize comprimento (15+ caracteres quando sem 2FA), exclusividade e evite trocas obrigatórias periódicas sem motivo de suspeita.</p>
+        </div>
+
+        <!-- Slide 11: Reutilização de Senhas e Prática 03 -->
+        <div class="slide">
+            <h2>Uma Chave para Todas as Portas (Efeito Dominó)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">O Risco da Reutilização</h3>
+                    <p style="font-size: 1.01rem;">Usar a mesma senha no e-mail, loja virtual e sistema da empresa transforma um vazamento pequeno em invasão generalizada.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;"><strong>Chave mestra:</strong> o <em>e-mail principal</em> merece proteção máxima porque permite redefinir as senhas das demais contas vinculadas.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 03: Simulação de Vazamento</h3>
+                    <p style="font-size: 0.99rem;">Uma <strong>loja virtual</strong> vazou senhas hoje. Comparem o impacto nos 3 cenários:</p>
+                    <ul style="font-size: 0.97rem; margin-top: 0.35rem;">
+                        <li><strong>Cenário A:</strong> mesma senha em todas as 6 contas;</li>
+                        <li><strong>Cenário B:</strong> e-mail, rede social e loja dividem a mesma senha;</li>
+                        <li><strong>Cenário C:</strong> uma senha exclusiva para cada serviço.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Gerenciadores de Senhas -->
+        <div class="slide">
+            <h2>Cofre de Chaves: Gerenciadores de Senhas</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Por Que Usar um Cofre Digital?</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Cria e guarda dezenas de senhas longas e únicas — você memoriza apenas uma <strong>senha mestra</strong> forte;</li>
+                        <li>Exemplos: Gerenciador do Google/Edge, <em>Bitwarden</em>, <em>KeePass</em>, <em>1Password</em>;</li>
+                        <li>Preenche logins automaticamente só no domínio oficial.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Onde Não Guardar Senhas</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Bloco de Notas aberto ou planilha comum sem proteção;</li>
+                        <li>Post-it colado no monitor ou grupo de WhatsApp;</li>
+                        <li>Navegador de computador público ou compartilhado.</li>
+                    </ul>
+                    <p style="font-size: 0.98rem; margin-top: 0.4rem; color: #fff;"><em>Demonstração:</em> localize onde fica o gerenciador no navegador do PC sem exibir senhas reais.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): AUTENTICAÇÃO EM DOIS FATORES (2FA)
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. AUTENTICAÇÃO EM 2 FATORES</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(3 Fatores, SMS vs. App Autenticador, Biometria, Passkeys e Recuperação)</p>
+        </div>
+
+        <!-- Slide 14: Os 3 Fatores de Autenticação -->
+        <div class="slide">
+            <h2>Duas Fechaduras Diferentes: Os 3 Fatores</h2>
+            <p><strong>Analogia do Caixa Eletrônico:</strong> Usar o cartão físico (<em>posse</em>) junto com a senha digitada (<em>conhecimento</em>) combina duas categorias distintas.</p>
+            <div class="grid-3">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">1. Algo que Você Sabe</h3>
+                    <p style="font-size: 1.01rem;">Senha, frase-senha ou PIN memorizado.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">2. Algo que Você Possui</h3>
+                    <p style="font-size: 1.01rem;">Celular autenticador, cartão ou chave física de segurança.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">3. Algo que Você É</h3>
+                    <p style="font-size: 1.01rem;">Biometria: impressão digital, rosto ou íris.</p>
+                </div>
+            </div>
+            <p style="margin-top: 0.7rem; font-size: 1.02rem; color: var(--warning);"><strong>Atenção:</strong> Digitar <em>duas senhas diferentes</em> ou <em>senha + PIN memorizado</em> NÃO é 2FA — ambas pertencem ao mesmo fator (conhecimento).</p>
+        </div>
+
+        <!-- Slide 15: Prática 04 - Simulação de 2FA -->
+        <div class="slide">
+            <h2>Prática 04: Quando a Senha Não Basta</h2>
+            <p>Analisem os 4 cenários em uma conta protegida por <strong>Autenticação em Dois Fatores obrigatória</strong>:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 30%;">Senha Correta?</th><th style="width: 32%;">Segundo Fator Válido?</th><th style="width: 38%;">Resultado Esperado no Login</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Sim</td><td>Não (atacante sem o celular)</td><td><strong>Acesso bloqueado</strong></td></tr>
+                    <tr><td>Não</td><td>Sim (usuário perdeu a senha)</td><td><strong>Acesso bloqueado</strong></td></tr>
+                    <tr><td>Sim</td><td>Sim</td><td><strong>Acesso liberado</strong></td></tr>
+                    <tr><td>Sim (2FA desativado)</td><td>Não exigido</td><td>Acesso liberado (<em>alto risco!</em>)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 16: SMS, Aplicativos Autenticadores e Notificações -->
+        <div class="slide">
+            <h2>Códigos Temporários, SMS e Alertas de Aprovação</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Comparando os Métodos</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li><strong>SMS:</strong> prático, mas depende da operadora e pode sofrer golpes de linha.</li>
+                        <li><strong>App Autenticador (Google/Microsoft):</strong> gera códigos de ~30 s mesmo <em>sem internet</em>.</li>
+                        <li><strong>Notificação Push:</strong> botão de aprovar/negar no celular.</li>
+                        <li><strong>Chave Física:</strong> dispositivo USB/NFC altamente resistente a phishing.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Armadilhas no Dia a Dia</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li><strong>"Suporte" pedindo código:</strong> nunca informe códigos temporários por telefone ou chat.</li>
+                        <li><strong>Notificação inesperada:</strong> se você não tentou entrar agora, clique em <strong>NEGAR</strong> e troque a senha imediatamente.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Biometria, Passkeys e Recuperação -->
+        <div class="slide">
+            <h2>Biometria, Passkeys e a Chave Reserva</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Biometria vs. Passkeys</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Biometria:</strong> prática, mas se um dado biométrico vazar, você não pode "trocar de rosto ou digital".</li>
+                        <li><strong>Passkeys (Chaves de Acesso):</strong> substituem senhas por credenciais criptográficas ligadas ao dispositivo e ao site oficial (<em>resistentes a phishing</em>).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Códigos de Recuperação (Chave Reserva)</h3>
+                    <p style="font-size: 1rem;">Guarde os códigos de uso único em local seguro e transferível.</p>
+                    <p style="font-size: 0.99rem; margin-top: 0.45rem; color: #fff;"><strong>Caso:</strong> Se formatar o celular antigo antes de migrar o app autenticador ou salvar códigos reserva, você pode ficar trancado fora das próprias contas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): SESSÕES, INCIDENTES E REVISÃO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. SESSÕES E RECUPERAÇÃO</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Sessões Ativas, Bloqueio Win+L, Plano de Proteção e Contas Invadidas)</p>
+        </div>
+
+        <!-- Slide 19: Sessões Digitais e Prática 05 -->
+        <div class="slide">
+            <h2>A Pulseira do Evento: Fechar Aba Não é Sair da Conta</h2>
+            <table>
+                <thead>
+                    <tr><th style="width: 30%;">Ação Executada</th><th style="width: 70%;">O Que Realmente Acontece com a Sessão?</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Fechar aba / navegador</strong></td><td>Fecha a janela, mas a conta pode continuar logada ao reabrir</td></tr>
+                    <tr><td><strong>Sair da conta (Logoff)</strong></td><td>Encerra a sessão naquele serviço (obrigatório em PCs públicos)</td></tr>
+                    <tr><td><strong>Bloquear (<code>Win + L</code>)</strong></td><td>Tranca a tela local sem fechar seus arquivos abertos</td></tr>
+                    <tr><td><strong>Desligar o PC</strong></td><td>Desliga o aparelho, mas não derruba sessões ativas no celular</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1rem; color: #fff;"><strong>Prática 05:</strong> Quando ir ao banheiro no escritório? <code>Win + L</code>. Ao terminar em computador compartilhado? Clique em <em>Sair da conta</em>.</p>
+        </div>
+
+        <!-- Slide 20: Prática 06 - Plano de Proteção de Mariana -->
+        <div class="slide">
+            <h2>Prática 06: Protegendo a Identidade de Mariana</h2>
+            <p>Mariana usa <strong>a mesma senha em 5 de 7 contas</strong>, não tem 2FA no e-mail principal, anota senhas em planilha comum e não desloga em PCs compartilhados.</p>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Escolha 3 Medidas Imediatas</h3>
+                    <ul style="font-size: 0.96rem;">
+                        <li>Ativar 2FA no e-mail principal;</li>
+                        <li>Criar senhas exclusivas + usar gerenciador;</li>
+                        <li>Revisar dispositivos/sessões conectadas;</li>
+                        <li>Organizar códigos de recuperação e encerrar sessões públicas.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Mudança Inesperada</h3>
+                    <p style="font-size: 1.01rem;">Mariana acabou de receber um alerta de <strong>login não reconhecido</strong> no e-mail principal.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">A situação virou um <em>possível incidente</em>: qual passo agora passa para o 1º lugar da fila?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: O Que Fazer Quando a Conta é Comprometida -->
+        <div class="slide">
+            <h2>Trocar a Fechadura e Checar Dentro de Casa</h2>
+            <p>Mudar a senha sozinha pode não expulsar quem já está conectado com uma sessão aberta. Siga o protocolo:</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Ações Imediatas (Dispositivo Confiável)</h3>
+                    <ol style="font-size: 0.99rem; line-height: 1.56;">
+                        <li>Acesse o site oficial diretamente (sem links de aviso).</li>
+                        <li>Troque a senha comprometida por outra única.</li>
+                        <li><strong>Revogue sessões e dispositivos desconhecidos.</strong></li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Blindagem Pós-Incidente</h3>
+                    <ol start="4" style="font-size: 0.99rem; line-height: 1.56;">
+                        <li>Confira e-mail e telefone de recuperação cadastrados.</li>
+                        <li>Altere todas as outras contas que repetiam a senha.</li>
+                        <li>Comunique o suporte oficial ou empresa, se aplicável.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: Prática 07 + Verdade, Mito ou Depende -->
+        <div class="slide">
+            <h2>Prática 07: Central de Ajuda e Pensamento Crítico</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Simulação em Duplas</h3>
+                    <p style="font-size: 1rem;">Um colega diz: <em>"Meu e-mail mandou mensagens que eu não escrevi, mas ainda consigo entrar na conta."</em></p>
+                    <p style="font-size: 0.98rem; margin-top: 0.45rem; color: #fff;">Explique em linguagem simples (sem jargões difíceis) quais passos imediatos ele deve tomar.</p>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Verdade, Mito ou Depende?</h3>
+                    <ul style="font-size: 0.98rem;">
+                        <li><em>"Senha com maiúscula, número e símbolo é sempre forte."</em></li>
+                        <li><em>"Trocar a senha derruba todos os invasores conectados."</em></li>
+                        <li><em>"Duas senhas diferentes equivalem a 2FA."</em></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Encerramento -->
+        <div class="slide">
+            <h2>Síntese da Aula e Próximo Encontro</h2>
+            <div class="card" style="border-color: var(--accent-1);">
+                <h3 class="highlight-1">Ideia Central da Aula 39</h3>
+                <p style="font-size: 1.15rem; margin-top: 0.45rem; color: #fff;">Uma senha protege apenas uma porta; a segurança da sua identidade digital depende de <strong>senhas únicas, cofre seguro, 2FA, controle de sessões e códigos de recuperação</strong>.</p>
+            </div>
+            <div class="card center" style="margin-top: 1.3rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <h3 class="highlight-2">Na Próxima Aula (Aula 40 — Encerramento)</h3>
+                <p style="margin-top: 0.55rem;">Concluiremos o módulo e o curso com <strong>Privacidade, LGPD, Prevenção a Golpes Digitais (Pix/WhatsApp) e Proteção de Dados na Nuvem</strong>.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 23</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });        updateUI();
+    </script>
+</body>
+</html>
