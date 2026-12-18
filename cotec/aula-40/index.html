@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 40 - Manutenção e Segurança | Prof. Gabriel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --text-main: #ffffff;
+            --text-sec: #cbd5e1;
+            --accent-1: #38bdf8;
+            --accent-2: #34d399;
+            --accent-3: #818cf8;
+            --alert: #f43f5e;
+            --warning: #facc15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-color);
+            color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .ambient-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; background: #000;
+        }
+
+        .blob {
+            position: absolute; filter: blur(85px); opacity: 0.48;
+            animation: float 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(56, 189, 248, 0.15); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(52, 211, 153, 0.15); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(129, 140, 248, 0.15); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            width: 0%; transition: width 0.4s ease-out; z-index: 100;
+        }
+
+        .slide-container {
+            width: 92%; max-width: 1320px; height: 82vh;
+            position: relative; perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border); border-radius: 28px;
+            padding: 2.4rem 4rem; display: flex; flex-direction: column;
+            justify-content: center; opacity: 0; visibility: hidden;
+            transform: translateZ(-80px) rotateX(4deg); transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.55);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateZ(0) rotateX(0); }
+        .slide > * { opacity: 0; transform: translateY(16px); transition: all 0.5s ease-out; }
+        .slide.active > * { opacity: 1; transform: translateY(0); }
+        .slide.active > *:nth-child(1) { transition-delay: 0.08s; }
+        .slide.active > *:nth-child(2) { transition-delay: 0.16s; }
+        .slide.active > *:nth-child(3) { transition-delay: 0.24s; }
+        .slide.active > *:nth-child(4) { transition-delay: 0.32s; }
+        .slide.active > *:nth-child(5) { transition-delay: 0.40s; }
+
+        h1 {
+            font-size: 3.7rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem; line-height: 1.12; letter-spacing: -1.5px;
+        }
+
+        h2 {
+            font-size: 2.1rem; font-weight: 700; color: #fff;
+            margin-bottom: 0.85rem; border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.45rem; letter-spacing: -0.5px;
+        }
+
+        h3 { font-size: 1.22rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+        p, li { font-size: 1.12rem; line-height: 1.44; color: var(--text-sec); }
+        
+        ul, ol { margin-top: 0.4rem; padding-left: 1.75rem; }
+        ul { list-style: none; }
+        ul li { margin-bottom: 0.4rem; position: relative; }
+        ul li::before {
+            content: ""; position: absolute; left: -1.3rem; top: 0.5rem;
+            width: 7px; height: 7px; background: var(--accent-1);
+            border-radius: 50%;
+        }
+
+        .highlight-1 { color: var(--accent-1); font-weight: 700; }
+        .highlight-2 { color: var(--accent-2); font-weight: 700; }
+        .highlight-3 { color: var(--accent-3); font-weight: 700; }
+        .alert { color: var(--alert); font-weight: 700; }
+        .warning { color: var(--warning); font-weight: 700; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-top: 0.65rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.1rem; margin-top: 0.65rem; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.38); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.05rem;
+        }
+
+        .center { text-align: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.98rem; color: #fff; }
+        th, td { padding: 0.4rem 0.7rem; text-align: left; border: 1px solid var(--glass-border); }
+        th { background: rgba(56, 189, 248, 0.18); color: var(--accent-1); font-weight: 700; }
+
+        code {
+            background: rgba(255, 255, 255, 0.1); padding: 0.1rem 0.4rem;
+            border-radius: 6px; font-family: monospace; color: #f8fafc; font-size: 0.92em;
+        }
+
+        .footer {
+            position: fixed; bottom: 18px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            font-size: 0.95rem; color: #64748b; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; z-index: 10;
+        }
+
+        .controls-hint {
+            position: absolute; bottom: 35px; left: 50%;
+            transform: translateX(-50%); font-size: 0.85rem; color: #64748b;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+/* ---------- Celular ---------- */
+        /* Todo tamanho do slide esta em rem, entao encolher a raiz encolhe o
+           slide inteiro — inclusive os tamanhos escritos direto no HTML. */
+        /* vale para celular em pe e tambem para qualquer tela baixa demais
+           para o slide inteiro — celular deitado, por exemplo */
+        @media (max-width: 820px), (max-height: 520px) {
+            /* a raiz acompanha a menor medida da tela: 9.5px no celular
+               pequeno, 13px num tablet */
+            html {
+                font-size: clamp(9.5px, min(2.6vw, 2.4vh), 13px);
+                -webkit-text-size-adjust: 100%;
+            }
+
+            body {
+                height: 100vh;
+                height: 100dvh;
+                padding: 0.8rem 0.8rem 3rem;
+            }
+
+            .slide-container {
+                width: 100%;
+                max-width: none;
+                height: 100%;
+                perspective: none;
+            }
+
+            .slide {
+                padding: 1.8rem 1.5rem;
+                border-radius: 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                overflow-wrap: break-word;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+
+            h2 { margin-bottom: 1.2rem; }
+
+            ul, ol {
+                margin-top: 1rem;
+                padding-left: 1.6rem;
+            }
+
+            li { margin-bottom: 1rem; }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .card { padding: 1.4rem; }
+
+            /* tabelas largas precisam caber na tela sem rolar para o lado */
+            table {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            th, td {
+                padding: 0.45rem 0.3rem;
+                font-size: 0.8em;
+                overflow-wrap: break-word;
+                hyphens: auto;
+            }
+
+            .tabela-especificacoes th:first-child,
+            .tabela-especificacoes td:first-child {
+                width: 28%;
+            }
+
+            /* no celular a dica entra no fim do texto, nao flutuando sobre ele */
+            .controls-hint {
+                position: static;
+                transform: none;
+                margin-top: 1.5rem;
+                text-align: center;
+            }
+
+            .footer {
+                bottom: 10px;
+                padding: 0 1.2rem;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                gap: 1rem;
+            }
+        }
+
+        .nowrap { white-space: nowrap; word-spacing: 0.22em; }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.4rem"] { font-size: 3.4rem !important; }
+        }
+
+        /* Em telas muito estreitas, os cards de 3 colunas viram uma coluna. */
+        @media (max-width: 380px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.4rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .flow-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .step-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+            }
+
+            .layer-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+            }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .path-box,
+            .tree-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-extensoes th:first-child,
+            .tabela-extensoes td:first-child { width: 24%; }
+
+            .tabela-extensoes th:nth-child(2),
+            .tabela-extensoes td:nth-child(2) { width: 28%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .quote-box,
+            code {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .tabela-produtividade th:first-child,
+            .tabela-produtividade td:first-child { width: 27%; }
+
+            .tabela-produtividade th:nth-child(2),
+            .tabela-produtividade td:nth-child(2) { width: 33%; }
+
+            .tabela-produtividade th:nth-child(3),
+            .tabela-produtividade td:nth-child(3) { width: 40%; }
+
+            .tabela-orcamento th:first-child,
+            .tabela-orcamento td:first-child { width: 32%; }
+
+            .tabela-orcamento th:nth-child(2),
+            .tabela-orcamento td:nth-child(2) { width: 12%; }
+
+            .tabela-orcamento th:nth-child(3),
+            .tabela-orcamento td:nth-child(3) { width: 26%; }
+
+            .tabela-orcamento th:nth-child(4),
+            .tabela-orcamento td:nth-child(4) { width: 30%; }
+        }
+
+        @media (max-width: 480px) {
+            .slide h1[style*="4.3rem"] { font-size: 3.4rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3.4rem !important; }
+        }
+
+        @media (max-width: 380px) {
+            .slide h1[style*="4.2rem"] { font-size: 3.2rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3.2rem !important; }
+        }
+
+        @media (max-width: 340px) {
+            .slide h1[style*="4.3rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.2rem"] { font-size: 3rem !important; }
+            .slide h1[style*="4.1rem"] { font-size: 3rem !important; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-vendas th:first-child,
+            .tabela-vendas td:first-child { width: 12%; }
+
+            .tabela-vendas th:nth-child(2),
+            .tabela-vendas td:nth-child(2) { width: 26%; }
+
+            .tabela-vendas th:nth-child(3),
+            .tabela-vendas td:nth-child(3) { width: 11%; }
+
+            .tabela-vendas th:nth-child(4),
+            .tabela-vendas td:nth-child(4) { width: 22%; }
+
+            .tabela-vendas th:nth-child(5),
+            .tabela-vendas td:nth-child(5) { width: 29%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-estoque th:first-child,
+            .tabela-estoque td:first-child { width: 27%; }
+
+            .tabela-estoque th:nth-child(2),
+            .tabela-estoque td:nth-child(2) { width: 25%; }
+
+            .tabela-estoque th:nth-child(3),
+            .tabela-estoque td:nth-child(3) { width: 10%; }
+
+            .tabela-estoque th:nth-child(4),
+            .tabela-estoque td:nth-child(4) { width: 17%; }
+
+            .tabela-estoque th:nth-child(5),
+            .tabela-estoque td:nth-child(5) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .tabela-processadores th,
+            .tabela-processadores td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-processadores th:first-child,
+            .tabela-processadores td:first-child { width: 13%; }
+
+            .tabela-processadores th:nth-child(2),
+            .tabela-processadores td:nth-child(2) { width: 16%; }
+
+            .tabela-processadores th:nth-child(3),
+            .tabela-processadores td:nth-child(3) { width: 20%; }
+
+            .tabela-processadores th:nth-child(4),
+            .tabela-processadores td:nth-child(4) { width: 15%; }
+
+            .tabela-processadores th:nth-child(5),
+            .tabela-processadores td:nth-child(5) { width: 15%; }
+
+            .tabela-processadores th:nth-child(6),
+            .tabela-processadores td:nth-child(6) { width: 21%; }
+        }
+
+        @media (max-width: 820px), (max-height: 520px) {
+            .tabela-memoria th,
+            .tabela-memoria td,
+            .tabela-armazenamento th,
+            .tabela-armazenamento td,
+            .tabela-chamados th,
+            .tabela-chamados td {
+                padding: 0.38rem 0.22rem;
+            }
+
+            .tabela-memoria th:first-child,
+            .tabela-memoria td:first-child { width: 34%; }
+
+            .tabela-memoria th:nth-child(2),
+            .tabela-memoria td:nth-child(2) { width: 18%; }
+
+            .tabela-memoria th:nth-child(3),
+            .tabela-memoria td:nth-child(3) { width: 48%; }
+
+            .tabela-armazenamento th:first-child,
+            .tabela-armazenamento td:first-child { width: 28%; }
+
+            .tabela-armazenamento th:nth-child(2),
+            .tabela-armazenamento td:nth-child(2) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(3),
+            .tabela-armazenamento td:nth-child(3) { width: 24%; }
+
+            .tabela-armazenamento th:nth-child(4),
+            .tabela-armazenamento td:nth-child(4) { width: 24%; }
+
+            .tabela-chamados th:first-child,
+            .tabela-chamados td:first-child { width: 24%; }
+
+            .tabela-chamados th:nth-child(2),
+            .tabela-chamados td:nth-child(2) { width: 15%; }
+
+            .tabela-chamados th:nth-child(3),
+            .tabela-chamados td:nth-child(3) { width: 15%; }
+
+            .tabela-chamados th:nth-child(4),
+            .tabela-chamados td:nth-child(4) { width: 15%; }
+
+            .tabela-chamados th:nth-child(5),
+            .tabela-chamados td:nth-child(5) { width: 31%; }
+        }
+        @media (max-width: 340px) {
+            html { font-size: 8.5px; }
+            .slide { padding: 1.3rem 1rem; }
+            .card { padding: 1rem; }
+            .grid-2, .grid-3 { gap: 0.8rem; }
+            h2 { margin-bottom: 0.9rem; }
+            ul, ol { margin-top: 0.7rem; }
+            li { margin-bottom: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Capa -->
+        <div class="slide active">
+            <h1 class="center" style="font-size: 3.85rem;">Privacidade e Proteção de Dados</h1>
+            <p class="center" style="font-size: 1.72rem; color: var(--accent-1);">LGPD, Prevenção de Fraudes Digitais e Segurança na Nuvem</p>
+            <p class="center" style="margin-top: 1.8rem; font-size: 1.22rem;">Manutenção e Segurança de Computadores (Aula 40 / Dia 10 de 10 — Encerramento)</p>
+            <div class="controls-hint">Use as setas do teclado ou clique nas laterais da tela</div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 1 (18h às 19h): PRIVACIDADE E PROTEÇÃO DE DADOS
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-1);">1. PRIVACIDADE E DADOS</h1>
+            <p class="center highlight-1" style="font-size: 1.75rem; margin-top: 0.8rem;">(Dados Pessoais vs. Sensíveis, LGPD, Políticas, Cookies e Pegada Digital)</p>
+        </div>
+
+        <!-- Slide 3: Privacidade vs Segurança -->
+        <div class="slide">
+            <h2>A Casa com Paredes de Vidro: Privacidade vs. Segurança</h2>
+            <p>Uma casa pode ter fechaduras blindadas e alarme (<strong>segurança</strong>), mas se as paredes forem de vidro, qualquer um na rua vê o que acontece lá dentro (<strong>privacidade</strong> comprometida).</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Privacidade Digital</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Trata do <strong>uso adequado</strong> dos dados pessoais;</li>
+                        <li>Define quem pode usar, para qual finalidade e por quanto tempo;</li>
+                        <li>Envolve transparência, escolhas e direitos do titular.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Segurança da Informação</h3>
+                    <ul style="font-size: 1.02rem;">
+                        <li>Protege sistemas e arquivos contra ataques e perdas;</li>
+                        <li>Envolve ferramentas técnicas (antivírus, firewall, 2FA);</li>
+                        <li>Sem segurança, não há privacidade real.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Categorias de Informações e Prática 01 -->
+        <div class="slide">
+            <h2>Documentos da Empresa + Prática 01</h2>
+            <p><strong>Analogia do Quebra-Cabeça:</strong> Uma peça isolada pode parecer comum, mas combinada com cidade e local de trabalho permite identificar alguém.</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 28%;">Categoria</th><th style="width: 72%;">Exemplos Práticos</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Pública</strong></td><td>Horário da loja, catálogo de produtos, endereço comercial.</td></tr>
+                    <tr><td><strong>Dado Pessoal</strong></td><td>Nome completo, CPF, telefone, e-mail, endereço, foto identificável.</td></tr>
+                    <tr><td><strong>Dado Pessoal Sensível</strong></td><td>Saúde, biometria, religião, origem racial, opinião política.</td></tr>
+                    <tr><td><strong>Confidencial / Credencial</strong></td><td>Contratos internos, relatórios financeiros, senhas e códigos 2FA.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1rem; color: #fff;"><strong>Prática 01:</strong> Classifiquem oralmente: <em>(a)</em> saldo bancário da empresa, <em>(b)</em> telefone do cliente, <em>(c)</em> laudo médico do funcionário e <em>(d)</em> endereço da loja.</p>
+        </div>
+
+        <!-- Slide 5: Introdução à LGPD -->
+        <div class="slide">
+            <h2>LGPD (Lei nº 13.709/2018): Entrega de Mercadorias</h2>
+            <p>A lei vale para dados <strong>digitais e físicos</strong>. Se uma loja precisa entregar um pacote, nome e endereço fazem sentido — religião ou senha bancária não.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Princípios no Dia a Dia</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Finalidade e Adequação:</strong> usar dados só para o objetivo informado;</li>
+                        <li><strong>Necessidade (Minimização):</strong> coletar apenas o essencial;</li>
+                        <li><strong>Transparência e Segurança:</strong> explicar claramente o uso e proteger os registros.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Consentimento e Direitos do Titular</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Nem todo uso depende de consentimento (ex: contrato ou obrigação legal);</li>
+                        <li>O titular pode <strong>confirmar, acessar, corrigir, revogar consentimento</strong> e pedir eliminação quando cabível.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Prática 02 e 03 - Formulário e Política de Privacidade -->
+        <div class="slide">
+            <h2>Prática 02 e 03: Coleta Mínima e Política de Privacidade</h2>
+            <div class="grid-2">
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 02: Formulário Responsável</h3>
+                    <p style="font-size: 0.99rem;">Para apenas <strong>enviar um orçamento</strong> (sem venda ainda), quais campos você manteria ou cortaria?</p>
+                    <p style="font-size: 0.96rem; margin-top: 0.4rem;"><em>Nome • Telefone/E-mail • Produto • Religião • Histórico médico • Senha do banco • Foto do RG • Biometria</em></p>
+                    <p style="font-size: 0.95rem; margin-top: 0.4rem; color: #fff;"><strong>Mudança:</strong> e se o cliente fechar a compra com entrega?</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Prática 03: Regulamento (Política)</h3>
+                    <p style="font-size: 0.99rem;">Em duplas, abram a <strong>Política de Privacidade</strong> de um site conhecido (Google, Microsoft ou loja) e identifiquem apenas 3 pontos:</p>
+                    <ol style="font-size: 0.97rem; margin-top: 0.35rem; line-height: 1.54;">
+                        <li>Quais dados ele informa coletar;</li>
+                        <li>Para qual finalidade os utiliza;</li>
+                        <li>Quais controles oferece ao usuário.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Cookies e Pegada Digital -->
+        <div class="slide">
+            <h2>Cookies (Cafeteria) e Pegada Digital (Areia)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Tipos de Cookies</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Essenciais:</strong> mantêm carrinho e login funcionando;</li>
+                        <li><strong>Preferências:</strong> lembram idioma e tema;</li>
+                        <li><strong>Análise:</strong> medem audiência e navegação;</li>
+                        <li><strong>Publicidade:</strong> personalizam anúncios entre sites.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Pegadas na Areia (Pegada Digital)</h3>
+                    <p style="font-size: 1.01rem;">Comentários, fotos, cadastros e avaliações deixam rastros duradouros online.</p>
+                    <p style="font-size: 0.99rem; margin-top: 0.5rem; color: #fff;"><strong>Atenção:</strong> apagar uma postagem não apaga prints, cópias ou compartilhamentos feitos por terceiros.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 2 (19h às 20h): ENGENHARIA SOCIAL E PHISHING
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-2);">2. ENGENHARIA SOCIAL</h1>
+            <p class="center highlight-2" style="font-size: 1.75rem; margin-top: 0.8rem;">(Manipulação Humana, Phishing, Domínios, HTTPS e Verificação)</p>
+        </div>
+
+        <!-- Slide 9: Engenharia Social -->
+        <div class="slide">
+            <h2>O Visitante que Convenceu o Porteiro</h2>
+            <p>Antivírus, firewall e 2FA não impedem um golpe se o próprio usuário for convencido a autorizar a transferência ou entregar o código.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Gatilhos Mais Usados em Golpes</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><strong>Urgência e Medo:</strong> <em>"Conta será bloqueada em 10 min!"</em></li>
+                        <li><strong>Autoridade:</strong> fingir ser banco, diretor ou suporte;</li>
+                        <li><strong>Oportunidade:</strong> prêmio ou promoção irreal;</li>
+                        <li><strong>Pressão:</strong> impedir que você confirme com alguém.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">Por Que Qualquer Pessoa Pode Cair?</h3>
+                    <p style="font-size: 1.01rem;">Cansaço, pressa, estresse e textos bem escritos (inclusive gerados por IA) reduzem a atenção.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Não culpe a vítima — crie o hábito de <strong>parar e confirmar por outro canal</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Phishing em Múltiplos Canais -->
+        <div class="slide">
+            <h2>Phishing: Correspondência com Identidade Falsa</h2>
+            <p>Imitar logotipos e nomes conhecidos não comprova autenticidade. Golpes chegam por vários canais:</p>
+            <table>
+                <thead>
+                    <tr><th style="width: 24%;">Canal</th><th style="width: 76%;">Exemplo Comum de Tentativa de Fraude</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>E-mail / SMS</strong></td><td>Aviso falso de entrega retida, boleto pendente ou bloqueio bancário.</td></tr>
+                    <tr><td><strong>WhatsApp</strong></td><td>Contato com foto de familiar dizendo que trocou de número.</td></tr>
+                    <tr><td><strong>Ligação</strong></td><td>Falso funcionário de banco pedindo código ou confirmação de transação.</td></tr>
+                    <tr><td><strong>Redes Sociais / QR</strong></td><td>Anúncios irreais ou QR Code adulterado redirecionando o pagamento.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 0.65rem; font-size: 1.01rem; color: #fff;"><strong>Mito:</strong> <em>"Golpe sempre tem erro de português."</em> Mensagens fraudulentas atuais costumam ter visual e texto impecáveis.</p>
+        </div>
+
+        <!-- Slide 11: URL, HTTPS e Prática 04 -->
+        <div class="slide">
+            <h2>Detetive de Endereços + Prática 04</h2>
+            <div class="card" style="border-color: var(--accent-1); margin-bottom: 0.75rem;">
+                <p style="font-size: 1.06rem; color: #fff;"><code>https://</code> <strong>(protocolo)</strong> + <code>acesso.</code> <strong>(subdomínio)</strong> + <code>empresa.example</code> <strong>(domínio real)</strong> + <code>/conta</code> <strong>(caminho)</strong></p>
+            </div>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Envelope Lacrado no Endereço Errado</h3>
+                    <p style="font-size: 1rem;">O cadeado <strong>HTTPS</strong> protege o transporte dos dados, mas <em>não prova</em> que o dono do site é honesto — páginas falsas também usam HTTPS.</p>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 04: Qual é Oficial?</h3>
+                    <p style="font-size: 0.98rem;">Considerando o domínio oficial fictício <code>empresa.example</code>, analisem:</p>
+                    <ul style="font-size: 0.96rem; margin-top: 0.3rem;">
+                        <li><code>https://empresa.example/conta</code></li>
+                        <li><code>https://empresa.example.seguro.net/login</code></li>
+                        <li><code>https://suporte-empresa-online.example</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Verificação Independente -->
+        <div class="slide">
+            <h2>Regra de Ouro: Verificação por Canal Independente</h2>
+            <div class="card" style="border-color: var(--accent-2);">
+                <h3 class="highlight-2">Como Investigar Antes de Agir</h3>
+                <ol style="font-size: 1.06rem; line-height: 1.65;">
+                    <li><strong>Pare e leia com calma</strong> quando houver urgência ou ameaça de bloqueio.</li>
+                    <li><strong>Não clique no link</strong> nem ligue para o telefone informado dentro da própria mensagem suspeita.</li>
+                    <li><strong>Abra o app oficial</strong> ou digite o endereço conhecido no navegador por conta própria.</li>
+                    <li><strong>Confirme com a pessoa real</strong> pelo número antigo já salvo nos seus contatos.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 3 (20h às 21h): GOLPES NO COTIDIANO E RESPOSTA
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--accent-3);">3. GOLPES NO COTIDIANO</h1>
+            <p class="center highlight-3" style="font-size: 1.75rem; margin-top: 0.8rem;">(WhatsApp, Deepfakes, Pix, Compras Online, Falsas Centrais e MED)</p>
+        </div>
+
+        <!-- Slide 14: WhatsApp, Redes e Deepfakes -->
+        <div class="slide">
+            <h2>Crachá na Rua e Imitação Convincente (IA)</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Foto Não Prova Identidade</h3>
+                    <p style="font-size: 1.01rem;">Fotos de perfil públicas são facilmente copiadas (como achar um crachá na rua).</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;">Pedido de dinheiro, "troquei de número" ou venda repentina em perfil de amigo exigem confirmação direta.</p>
+                </div>
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Áudio e Vídeo por IA (Deepfakes)</h3>
+                    <p style="font-size: 1.01rem;">Ferramentas de IA já imitam vozes e rostos de forma convincente.</p>
+                    <p style="font-size: 1rem; margin-top: 0.45rem; color: #fff;"><strong>Caso:</strong> áudio com voz do diretor pedindo transferência urgente — confirme sempre pelos canais internos e respeite as aprovações da empresa.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Golpes com Pix + Prática 05 -->
+        <div class="slide">
+            <h2>Pix e Pagamentos Digitais + Prática 05</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Cuidados Antes de Pagar</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li>Confira <strong>nome completo do recebedor</strong>, valor e instituição antes de confirmar;</li>
+                        <li>Imagem de comprovante não prova recebimento — confira sempre no extrato oficial;</li>
+                        <li><strong>Pix por engano:</strong> confirme no extrato e use apenas a <em>opção de devolução vinculada à transação original</em> (nunca mande para outra chave).</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 05: Conferência de Pagamento</h3>
+                    <p style="font-size: 0.99rem;">Fornecedor contratado: <strong>Empresa Alfa</strong>.<br>Valor combinado: <strong>R$ 780,00</strong>.<br>Uma mensagem avisou mudança de chave para <strong>Empresa Beta</strong>.</p>
+                    <p style="font-size: 0.98rem; margin-top: 0.5rem; color: #fff;">Você autoriza o pagamento? Quais passos executa antes de confirmar?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Compras Online, Empregos e Falsas Centrais + Prática 06 -->
+        <div class="slide">
+            <h2>Fachada Bonita (Lojas), Empregos e Suporte Falso</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--alert);">
+                    <h3 class="alert">Sinais de Alerta</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li>Preço absurdamente abaixo do mercado e pressão para pagar fora da plataforma;</li>
+                        <li>Vaga de emprego cobrando <strong>taxa antecipada</strong> ou documentos antes de confirmar a empresa;</li>
+                        <li><strong>Falso suporte remoto:</strong> nunca instale programa de acesso remoto a pedido de ligação inesperada.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Prática 06: Comparando Lojas</h3>
+                    <ul style="font-size: 0.98rem; line-height: 1.56;">
+                        <li><strong>Loja A (R$ 2.499):</strong> identidade verificável, pagamento na plataforma e devolução garantida.</li>
+                        <li><strong>Loja B (R$ 899):</strong> sem histórico, pagamento fora do site e cronômetro de urgência.</li>
+                        <li><strong>Loja C (R$ 2.299):</strong> identidade verificável, mas condições ainda não consultadas.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: O Que Fazer Após Sofrer uma Fraude (MED) -->
+        <div class="slide">
+            <h2>Após a Fraude: Resposta Rápida e MED</h2>
+            <p><strong>Analogia:</strong> Quanto antes você comunica o sumiço de um bem à segurança, maior a chance de conter o prejuízo.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">6 Passos Imediatos</h3>
+                    <ol style="font-size: 0.99rem; line-height: 1.54;">
+                        <li>Interrompa o contato suspeito (não pague taxas extras);</li>
+                        <li>Avise imediatamente o banco pelo app/canal oficial;</li>
+                        <li>Troque senhas e encerre sessões em aparelho confiável;</li>
+                        <li>Guarde prints, comprovantes, horários e protocolos;</li>
+                        <li>Registre boletim de ocorrência e acompanhe o caso.</li>
+                    </ol>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3 class="warning">MED (Mecanismo Especial de Devolução)</h3>
+                    <p style="font-size: 1rem;">No Pix, conteste a operação imediatamente no app do banco. Em casos elegíveis de fraude, o MED pode ser solicitado em até <strong>80 dias</strong>.</p>
+                    <p style="font-size: 0.99rem; margin-top: 0.45rem; color: #fff;">A recuperação depende de análise e saldo na conta de destino — não é garantida. Desconfie de quem promete "recuperar seu Pix" cobrando taxa.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             BLOCO 4 (21h às 22h): PROTEÇÃO NA NUVEM E ENCERRAMENTO
+             ========================================================= -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 4.1rem; color: var(--warning);">4. NUVEM E ENCERRAMENTO</h1>
+            <p class="center warning" style="font-size: 1.75rem; margin-top: 0.8rem;">(Responsabilidade Compartilhada, Permissões, Backup 3-2-1 e Conclusão)</p>
+        </div>
+
+        <!-- Slide 19: Nuvem e Responsabilidade Compartilhada -->
+        <div class="slide">
+            <h2>Depósito Alugado: Responsabilidade Compartilhada</h2>
+            <p>A nuvem fica em servidores físicos reais (<em>data centers</em>). O provedor cuida do prédio e da infraestrutura; você cuida das chaves e do que guarda lá.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1">Papel do Fornecedor (Google / MS)</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Manter servidores, energia e segurança física;</li>
+                        <li>Oferecer recursos de criptografia, 2FA e controle de acesso;</li>
+                        <li>Garantir disponibilidade conforme o plano contratado.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2">Papel do Usuário e da Empresa</h3>
+                    <ul style="font-size: 1rem;">
+                        <li>Proteger a conta (senha única + 2FA);</li>
+                        <li>Configurar compartilhamentos e permissões corretas;</li>
+                        <li>Manter backup independente contra exclusões e invasões.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: Compartilhamento Seguro + Prática 07 -->
+        <div class="slide">
+            <h2>Convite Nominal vs. Ingresso Transferível + Prática 07</h2>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3">Permissões e Links</h3>
+                    <ul style="font-size: 0.99rem;">
+                        <li><strong>Leitor / Comentador / Editor:</strong> aplique sempre o menor privilégio necessário;</li>
+                        <li><strong>Restrito (convite nominal):</strong> obrigatório para dados pessoais e planilhas internas;</li>
+                        <li><strong>Qualquer pessoa com o link:</strong> risco de encaminhamento — revogar o link não apaga cópias já baixadas.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: rgba(0,0,0,0.48); border-color: var(--warning);">
+                    <h3 class="warning">Prática 07: Configure o Acesso</h3>
+                    <p style="font-size: 0.99rem;">Indiquem <em>Restrito ou Aberto</em> + <em>Leitor, Comentador ou Editor</em> para:</p>
+                    <ul style="font-size: 0.96rem; margin-top: 0.35rem;">
+                        <li>Catálogo público de produtos da loja;</li>
+                        <li>Planilha com CPF e telefone de clientes;</li>
+                        <li>Relatório em revisão com 2 colegas do setor.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: Sincronização vs Backup e Estratégia 3-2-1 -->
+        <div class="slide">
+            <h2>Quadros de Avisos vs. Fotografia: Backup 3-2-1</h2>
+            <p><strong>Sincronização não é backup:</strong> uma exclusão acidental no PC é espelhada na nuvem. Adote a regra prática <strong>3-2-1</strong>:</p>
+            <div class="grid-3">
+                <div class="card center" style="border-color: var(--accent-1);">
+                    <h3 class="highlight-1" style="font-size: 2.1rem;">3</h3>
+                    <p style="font-size: 1.02rem;"><strong>Cópias dos dados</strong><br>O arquivo original + 2 cópias de segurança.</p>
+                </div>
+                <div class="card center" style="border-color: var(--accent-2);">
+                    <h3 class="highlight-2" style="font-size: 2.1rem;">2</h3>
+                    <p style="font-size: 1.02rem;"><strong>Tipos de mídia</strong><br>Ex: SSD do PC + HD externo (ou nuvem).</p>
+                </div>
+                <div class="card center" style="border-color: var(--accent-3);">
+                    <h3 class="highlight-3" style="font-size: 2.1rem;">1</h3>
+                    <p style="font-size: 1.02rem;"><strong>Cópia externa</strong><br>Em local diferente contra furto, fogo ou dano físico.</p>
+                </div>
+            </div>
+            <p style="margin-top: 0.7rem; font-size: 1.01rem; color: #fff; text-align: center;"><em>Lembre-se:</em> backup que nunca foi testado na restauração não garante recuperação real.</p>
+        </div>
+
+        <!-- Slide 22: Dinâmica Final - Seu Primeiro Dia de Trabalho -->
+        <div class="slide">
+            <h2>Desafio Final: Seu Primeiro Dia de Trabalho</h2>
+            <p>No setor administrativo, você precisa integrar tudo o que aprendeu nas <strong>40 aulas do curso</strong>. Como resolveriam estes cenários?</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: var(--accent-1);">
+                    <ul style="font-size: 1.01rem; line-height: 1.56;">
+                        <li><strong>1. Sem imagem:</strong> PC liga as ventoinhas, mas o monitor exibe <em>"Sem sinal"</em>.</li>
+                        <li><strong>2. Lentidão geral:</strong> PC abre vários apps juntos e fica travando (RAM 96%).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-color: var(--accent-2);">
+                    <ul style="font-size: 1.01rem; line-height: 1.56;">
+                        <li><strong>3. E-mail suspeito:</strong> aviso urgente de bloqueio pedindo senha em link externo.</li>
+                        <li><strong>4. Planilha exposta:</strong> dados de clientes abertos para qualquer pessoa com o link.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Encerramento do Curso -->
+        <div class="slide">
+            <h1 class="center" style="font-size: 3.7rem;">Curso Concluído!</h1>
+            <p class="center" style="font-size: 1.25rem; color: #fff; margin-top: 0.7rem;">Hardware • Sistemas Operacionais • Produtividade • Comunicação • Manutenção • Segurança Digital • Privacidade e Nuvem.</p>
+            <div class="card center" style="margin-top: 1.5rem; background: rgba(52, 211, 153, 0.12); border-color: var(--accent-2);">
+                <p style="font-size: 1.2rem; color: #fff;"><strong>"Um bom operador de computador não é apenas quem sabe usar programas: é quem compreende a tecnologia, investiga problemas, aprende continuamente e protege informações com responsabilidade."</strong></p>
+            </div>
+            <p class="center highlight-1" style="margin-top: 1.4rem; font-size: 1.3rem; font-weight: 700;">Parabéns a toda a turma pela conclusão da Qualificação Profissional em Operador de Computador!</p>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <span>Prof. Gabriel | COTEC</span>
+        <span id="slideCounter">1 / 23</span>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        let currentSlide = 0;
+
+        function updateUI() {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === currentSlide) slide.classList.add('active');
+            });
+            const progress = ((currentSlide) / (slides.length - 1)) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let isTouch = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+
+        document.addEventListener('click', (e) => {
+            if (isTouch) return;
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+        });
+
+        // Navegação por toque: arrastar para o lado troca de slide, e um toque
+        // rápido vale como clique. Rolar o slide com o dedo não avança nada.
+        document.addEventListener('touchstart', e => {
+            isTouch = true;
+            const touch = e.changedTouches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - touchStartX;
+            const deltaY = touch.clientY - touchStartY;
+            const parado = Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10;
+
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (deltaX < 0) nextSlide(); else prevSlide();
+            } else if (parado && Date.now() - touchStartTime < 500) {
+                if (touch.clientX > window.innerWidth / 2) nextSlide(); else prevSlide();
+            }
+
+            // o clique sintético do navegador chega depois do toque; ignora ele
+            setTimeout(() => { isTouch = false; }, 500);
+        }, { passive: true });        updateUI();
+    </script>
+</body>
+</html>
