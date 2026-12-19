@@ -137,6 +137,7 @@ input,select{font:inherit;color:inherit}
   background:radial-gradient(360px 120px at 92% 120%,rgba(139,124,255,.14),transparent 70%);
 }
 .destaque-card:hover{transform:translateY(-2px);border-color:rgba(207,255,94,.62)}
+.destaque-card + .destaque-card{margin-top:10px}
 .destaque-icone{
   position:relative;z-index:1;flex:none;width:58px;height:58px;display:grid;place-items:center;
   border-radius:16px;background:var(--acc);color:#0A0B0D;font-size:1.7rem;
@@ -505,7 +506,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;position:relative;z-
   </div>
 </section>
 
-<section class="destaque-extra" aria-labelledby="destaque-titulo">
+<section class="destaque-extra" aria-label="Destaques">
   <div class="shell">
     <a class="destaque-card" href="simulador-3d/" target="_blank" rel="noopener" title="Abrir o simulador 3D em nova aba">
       <span class="destaque-icone"><i class="ri-computer-line" aria-hidden="true"></i></span>
@@ -515,6 +516,15 @@ footer{border-top:1px solid var(--line);padding:26px 0 36px;position:relative;z-
         <p>Monte um PC peça por peça, gire o gabinete e explore os barramentos em uma atividade 3D que roda direto no navegador.</p>
       </div>
       <span class="destaque-acao">Abrir simulador 3D <i class="ri-arrow-right-up-line" aria-hidden="true"></i></span>
+    </a>
+    <a class="destaque-card" href="encerramento/" target="_blank" rel="noopener" title="Abrir a página de encerramento e feedback em nova aba">
+      <span class="destaque-icone"><i class="ri-mail-send-line" aria-hidden="true"></i></span>
+      <div class="destaque-corpo">
+        <span class="destaque-rotulo"><i class="ri-heart-3-line" aria-hidden="true"></i> Turma 2026 · encerramento</span>
+        <h2>Encerramento e Feedback da Turma</h2>
+        <p>Leia o recado do professor e envie sua mensagem, sugestão ou relato sobre as aulas. O formulário pode ser respondido de forma anônima.</p>
+      </div>
+      <span class="destaque-acao">Enviar feedback <i class="ri-arrow-right-up-line" aria-hidden="true"></i></span>
     </a>
   </div>
 </section>
@@ -630,8 +640,11 @@ const EXT = {
 const PADRAO = {r:'Arquivo',g:'outro',i:'ri-file-3-line',a:'baixar'};
 const tipoDe = (entrada) => {
   const ext = (typeof entrada === 'string' ? entrada : entrada?.ext || '').toLowerCase();
-  // Apenas o index.html de cada pasta e um slide; outros HTML sao documentos.
-  if (ext === 'html' && typeof entrada === 'object' && !/(^|\/)index\.html$/i.test(entrada.caminho || '')) {
+  // Apenas o index.html de cada aula e um slide; paginas extras e outros HTML sao documentos.
+  if (ext === 'html' && typeof entrada === 'object' && (
+    /^encerramento\/index\.html$/i.test(entrada.caminho || '') ||
+    !/(^|\/)index\.html$/i.test(entrada.caminho || '')
+  )) {
     return {r:'Documento',g:'documento',i:'ri-file-text-line',a:'abrir'};
   }
   return EXT[ext] || PADRAO;
@@ -1064,7 +1077,7 @@ function renderTudo() {
 
 function renderStats() {
   if (E.carregando) return;
-  const aulas = E.pastas.filter((p) => !(p.pai ?? p.caminho.split('/').slice(0, -1).join('/')) && p.caminho !== 'simulador-3d').length;
+  const aulas = E.pastas.filter((p) => !(p.pai ?? p.caminho.split('/').slice(0, -1).join('/')) && !['simulador-3d', 'encerramento'].includes(p.caminho)).length;
   const modulos = MODULOS.filter((m) => E.pastas.some((p) => moduloDe(p)?.id === m.id)).length;
   const slides = E.arquivos.filter((a) => tipoDe(a).g === 'slide').length;
   const ultima = E.arquivos.map((a) => a.publicado_em).filter(Boolean).sort().pop();
@@ -1149,7 +1162,7 @@ function renderConteudo() {
     return;
   }
 
-  const sub = filhasDe(E.rota).filter((p) => !(E.rota === '' && p.caminho === 'simulador-3d'));
+  const sub = filhasDe(E.rota).filter((p) => !(E.rota === '' && (p.caminho === 'simulador-3d' || p.caminho === 'encerramento')));
   let soltos = ordenar(filtrar(soltosEm(E.rota)));
   if (E.rota && E.ordem === 'data-desc') {
     soltos = [...soltos].sort((a, b) => (tipoDe(b).g === 'slide') - (tipoDe(a).g === 'slide'));
